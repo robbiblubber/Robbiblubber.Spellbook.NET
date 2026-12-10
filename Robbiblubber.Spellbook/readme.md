@@ -6,8 +6,7 @@ of utility classes that are widely used in robbiblubber.org software products.
 
 The library targets .NET 8 and .NET 10 and contains no platform-dependent code.
 
-The repository can be found at https://bitbucket.org/robbiblubber/robbiblubber.spellbook.net/.
-API documentation is available from https://robbiblubber.lima-city.org/.
+The repository can be found at https://github.com/robbiblubber/Robbiblubber.Spellbook.NET.
 For general information see http://robbiblubber.org/.
 
 The robbiblubber.org Spellbook Core Library is provided under the MIT license

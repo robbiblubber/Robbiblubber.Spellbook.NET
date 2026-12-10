@@ -9,8 +9,7 @@ The library targets .NET 8 and .NET 10 on Windows (`net8.0-windows`,
 `net10.0-windows`) and builds with the .NET SDK (`dotnet build`); Visual Studio
 is not required.
 
-The repository can be found at https://bitbucket.org/robbiblubber/robbiblubber.spellbook.net/.
-API documentation is available from https://robbiblubber.lima-city.org/.
+The repository can be found at https://github.com/robbiblubber/Robbiblubber.Spellbook.NET.
 For general information see http://robbiblubber.org/.
 
 The robbiblubber.org Spellbook Windows Support Library is provided under the

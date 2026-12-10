@@ -9,7 +9,7 @@
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
     <Title>robbiblubber.org Spellbook Core Library</Title>
-    <Version>3.2.2</Version>
+    <Version>3.2.20</Version>
     <Authors>Alexander Lang</Authors>
     <Company>robbiblubber.org</Company>
     <Product>robbiblubber.org Spellbook Libraries</Product>
@@ -22,6 +22,7 @@
     <PackageTags>ddn; ddp</PackageTags>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
     <PackageLicenseFile>license.txt</PackageLicenseFile>
+    
   </PropertyGroup>
 
   <ItemGroup>

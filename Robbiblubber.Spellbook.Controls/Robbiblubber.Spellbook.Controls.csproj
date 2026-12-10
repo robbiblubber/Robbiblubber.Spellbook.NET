@@ -12,7 +12,7 @@
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
     <Title>robbiblubber.org Spellbook Controls Library</Title>
-    <Version>3.2.9</Version>
+    <Version>3.2.20</Version>
     <Authors>Alexander Lang</Authors>
     <Description>The robbiblubber.org Spellbook Controls Library provides components and utilities for user interface implementations.</Description>
     <Copyright>© 2026 robbiblubber.org</Copyright>
@@ -22,6 +22,7 @@
     <RepositoryUrl>https://bitbucket.org/robbiblubber/robbiblubber.spellbook.net/</RepositoryUrl>
     <PackageTags>controls</PackageTags>
     <PackageLicenseFile>license.txt</PackageLicenseFile>
+    
   </PropertyGroup>
 
   <ItemGroup>
