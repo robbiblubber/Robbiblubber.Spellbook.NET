@@ -15,7 +15,7 @@
     <Product>Robbiblubber Spellbook Libraries</Product>
     <Description>The robbiblubber.org Spellbook Backpack Library allows to append a payload to a carrier file.</Description>
     <Copyright>© 2026 robbiblubber.org</Copyright>
-    <PackageProjectUrl>https://bitbucket.org/robbiblubber/robbiblubber.spellbook.net/</PackageProjectUrl>
+    <PackageProjectUrl>https://robbiblubber.org/en/projects/spellbook/</PackageProjectUrl>
     <PackageIcon>nuget_robbiblubber.png</PackageIcon>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
     <RepositoryUrl>https://bitbucket.org/robbiblubber/robbiblubber.spellbook.net/</RepositoryUrl>

@@ -19,7 +19,7 @@
     <PackageProjectUrl>https://bitbucket.org/robbiblubber/robbiblubber.spellbook.net/</PackageProjectUrl>
     <PackageIcon>nuget_robbiblubber.png</PackageIcon>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
-    <RepositoryUrl>https://bitbucket.org/robbiblubber/robbiblubber.spellbook.net/</RepositoryUrl>
+    <RepositoryUrl>https://github.com/robbiblubber/Robbiblubber.Spellbook.NET</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>windows shortcut lnk file-association registry uninstall ini</PackageTags>
     <PackageLicenseFile>license.txt</PackageLicenseFile>
