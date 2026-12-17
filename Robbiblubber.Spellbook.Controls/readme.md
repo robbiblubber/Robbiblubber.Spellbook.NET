@@ -1,4 +1,41 @@
-﻿# robbiblubber.org Spellbook Controls Library
+﻿# Spellbook Controls for Windows Forms
+
+Themed controls and designer components for Windows Forms on .NET 10: light and
+dark themes that switch at run time, auto completion, edit commands, persistent
+window layouts and recent file lists, added to existing controls without
+changing them.
+
+[![NuGet](https://img.shields.io/nuget/v/Robbiblubber.Spellbook.Controls)](https://www.nuget.org/packages/Robbiblubber.Spellbook.Controls)
+[![Downloads](https://img.shields.io/nuget/dt/Robbiblubber.Spellbook.Controls)](https://www.nuget.org/packages/Robbiblubber.Spellbook.Controls)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/robbiblubber/Robbiblubber.Spellbook.NET/blob/master/Robbiblubber.Spellbook.Controls/license.txt)
+
+[Website](https://robbiblubber.org/en/projects/spellbook/) ·
+[Repository](https://github.com/robbiblubber/Robbiblubber.Spellbook.NET) ·
+[Issues](https://github.com/robbiblubber/Robbiblubber.Spellbook.NET/issues)
+
+
+## Quick start
+
+```
+dotnet add package Robbiblubber.Spellbook.Controls
+```
+
+```csharp
+using Robbiblubber.Spellbook.Controls.Themes;
+
+ThemeManager.Load();                // restore the saved theme
+ThemeManager.Theme = Theme.DARK;    // all controls repaint immediately
+```
+
+**Contents:** [Components](#components) · [Themes](#themes) ·
+[Texts and localization](#texts-and-localization) ·
+[Persistence](#persistence) ·
+[Several windows](#applications-with-several-windows) ·
+[Example](#example) · [Samples](#samples) ·
+[Related packages](#related-packages)
+
+
+## Overview
 
 The robbiblubber.org Spellbook Controls Library provides components, controls
 and utilities for Windows Forms user interfaces. Most components are added to
@@ -6,17 +43,9 @@ a form in the designer and extend existing controls, so applications gain
 auto completion, edit commands, persistent window layouts or recent file lists
 without changing the controls they already use.
 
-The library targets .NET 8 and .NET 10 on Windows. Self-drawn controls support
+The library targets .NET 10 on Windows. Self-drawn controls support
 high DPI scaling and take their colors from themes that can be switched at run
 time.
-
-The repository can be found at https://github.com/robbiblubber/Robbiblubber.Spellbook.NET.
-For general information see http://robbiblubber.org/.
-
-The robbiblubber.org Spellbook Controls Library is provided under the MIT license
-and may be used without restrictions under the conditions of this license
-agreement.
-
 
 ## Components
 
@@ -266,3 +295,22 @@ city.SelectedItemChanged += (sender, e) => Console.WriteLine(city.Text);
 The repository contains a sample application for every component. Each sample
 comes with a `TESTING.md` checklist that describes the expected behavior and
 serves as a manual test plan.
+
+
+## Related packages
+
+| Package                                                        | Purpose                                                     |
+|----------------------------------------------------------------|-------------------------------------------------------------|
+| [`Robbiblubber.Spellbook`](https://www.nuget.org/packages/Robbiblubber.Spellbook) | Core: ddn, encoding, hashing, encryption, utilities |
+| [`Robbiblubber.Spellbook.Backpack`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Backpack) | Appends a payload to a carrier file |
+| [`Robbiblubber.Spellbook.Windows`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Windows) | Windows support: shortcuts, file types, ini files |
+| [`Robbiblubber.Spellbook.Controls`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Controls) | Windows Forms controls (this package) |
+| [`Robbiblubber.Spellbook.Controls.Eto`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Controls.Eto) | Eto.Forms controls |
+| [`Robbiblubber.Spellbook.Controls.Eto.Wpf`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Controls.Eto.Wpf) | Eto platform library for Windows (WPF) |
+| [`Robbiblubber.Spellbook.Controls.Eto.Gtk`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Controls.Eto.Gtk) | Eto platform library for Linux (GTK)   |
+| [`Robbiblubber.Spellbook.Controls.Eto.Mac`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Controls.Eto.Mac) | Eto platform library for macOS         |
+
+
+## License
+
+[MIT](https://github.com/robbiblubber/Robbiblubber.Spellbook.NET/blob/master/Robbiblubber.Spellbook.Controls/license.txt)

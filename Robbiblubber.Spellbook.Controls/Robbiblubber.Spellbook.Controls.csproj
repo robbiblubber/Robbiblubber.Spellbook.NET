@@ -3,7 +3,7 @@
   <PropertyGroup>
     <OutputType>Library</OutputType>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <TargetFrameworks>net8.0-windows;net10.0-windows</TargetFrameworks>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -11,8 +11,8 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
-    <Title>robbiblubber.org Spellbook Controls Library</Title>
-    <Version>3.2.20</Version>
+    <Title>robbiblubber.org Spellbook Controls Library for Windows Forms</Title>
+    <Version>3.3.0</Version>
     <Authors>Alexander Lang</Authors>
     <Description>The robbiblubber.org Spellbook Controls Library provides components and utilities for user interface implementations.</Description>
     <Copyright>© 2026 robbiblubber.org</Copyright>
@@ -20,7 +20,7 @@
     <PackageIcon>nuget_robbiblubber.png</PackageIcon>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
     <RepositoryUrl>https://github.com/robbiblubber/Robbiblubber.Spellbook.NET</RepositoryUrl>
-    <PackageTags>controls</PackageTags>
+    <PackageTags>controls;winforms;windows forms;themes;dark-mode;autocomplete;ui</PackageTags>
     <PackageLicenseFile>license.txt</PackageLicenseFile>
     
   </PropertyGroup>

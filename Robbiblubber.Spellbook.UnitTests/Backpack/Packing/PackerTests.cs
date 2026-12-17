@@ -459,14 +459,14 @@ public class PackerTests
 
 	/// <summary>Cancelling an append restores the carrier.</summary>
 	[Test]
-	public void AsyncCancel()
+	public async Task AsyncCancel()
 	{
 		byte[] carrier = _Data(100);
 		string c = _File("carrier.bin", carrier), p = _File("payload.bin", _Data(100_000));
 		using CancellationTokenSource cts = new();
 		cts.Cancel();
 
-		Assert.CatchAsync<OperationCanceledException>(async () => await Packer.AppendAsync(c, p, null, cts.Token));
+		await Assert.CatchAsync<OperationCanceledException>(async () => await Packer.AppendAsync(c, p, null, cts.Token));
 		Assert.That(File.ReadAllBytes(c), Is.EqualTo(carrier));
 	}
 

@@ -1,0 +1,30 @@
+﻿namespace Robbiblubber.Spellbook.Controls;
+
+
+
+/// <summary>This class provides arguments for events of a <see cref="ThemedTreeView"/> that concern a node.</summary>
+public class ThemedTreeNodeEventArgs: EventArgs
+{
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	// constructors                                                                                                     //
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	/// <summary>Creates a new instance of this class.</summary>
+	/// <param name="node">Node.</param>
+	public ThemedTreeNodeEventArgs(ThemedTreeNode node): base()
+	{
+		Node = node;
+	}
+
+
+
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	// public properties                                                                                                //
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	/// <summary>Gets the node.</summary>
+	public ThemedTreeNode Node
+	{
+		get;
+	}
+}

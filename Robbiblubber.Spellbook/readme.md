@@ -1,18 +1,45 @@
-﻿# robbiblubber.org Spellbook Core Library
+﻿# Spellbook Core Library
+
+The ddn data format, encoding, hashing, encryption and a set of utility classes
+for .NET 10, shared by all robbiblubber.org software products. No
+platform-dependent code.
+
+[![NuGet](https://img.shields.io/nuget/v/Robbiblubber.Spellbook)](https://www.nuget.org/packages/Robbiblubber.Spellbook)
+[![Downloads](https://img.shields.io/nuget/dt/Robbiblubber.Spellbook)](https://www.nuget.org/packages/Robbiblubber.Spellbook)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/robbiblubber/Robbiblubber.Spellbook.NET/blob/master/Robbiblubber.Spellbook/license.txt)
+
+[Website](https://robbiblubber.org/en/projects/spellbook/) ·
+[Repository](https://github.com/robbiblubber/Robbiblubber.Spellbook.NET) ·
+[Issues](https://github.com/robbiblubber/Robbiblubber.Spellbook.NET/issues)
+
+
+## Quick start
+
+```
+dotnet add package Robbiblubber.Spellbook
+```
+
+```csharp
+using Robbiblubber.Spellbook;
+
+DdnElement cfg = Ddn.Open("settings.ddn", true);   // empty document if the file is missing
+
+string title = cfg["title"];
+cfg["window/size"] = new[] { 1024, 768 };
+cfg.Save("settings.ddn");
+```
+
+**Contents:** [ddn](#ddn) · [Encoding](#encoding) · [Hashing](#hashing) ·
+[Encryption](#encryption) · [String Reader](#string-reader) ·
+[String Operations](#string-operations) · [Utility Classes](#utility-classes) ·
+[Related packages](#related-packages)
+
+
+## Overview
 
 The robbiblubber.org Spellbook Core Library provides support for the Diabolic
 Data Notation (ddn), encoding, hashing and encryption algorithms and a number
 of utility classes that are widely used in robbiblubber.org software products.
-
-The library targets .NET 8 and .NET 10 and contains no platform-dependent code.
-
-The repository can be found at https://github.com/robbiblubber/Robbiblubber.Spellbook.NET.
-For general information see http://robbiblubber.org/.
-
-The robbiblubber.org Spellbook Core Library is provided under the MIT license
-and may be used without restrictions under the conditions of this license
-agreement.
-
 
 ## ddn
 
@@ -41,7 +68,7 @@ brackets. Special characters are masked with a backslash (`\;`, `\,`, `\=`,
 `\{`, `\}`, `\\`, `\/`), `\n` and `\t` stand for line breaks and tabs, `\_`
 for spaces at the beginning or end of a value and `\0` for NULL. Comments
 start with `//` or are enclosed in `/* */`.
-The complete format is described in the [ddn specification](ddn.md).
+The complete format is described in the [ddn specification](https://github.com/robbiblubber/Robbiblubber.Spellbook.NET/blob/master/Robbiblubber.Spellbook/ddn.md).
 
 
 ### Reading and writing
@@ -517,3 +544,23 @@ string r = "Hello hello".ReplaceAll("HELLO", "bye", false);
   (`GetImplementations<T>()`) and reads or writes properties and fields by
   name, including private members of base classes (`obj.__Get<T>("name")`,
   `obj.__Set("name", value)`).
+
+
+## Related packages
+
+| Package                                                        | Purpose                                                     |
+|----------------------------------------------------------------|-------------------------------------------------------------|
+| [`Robbiblubber.Spellbook`](https://www.nuget.org/packages/Robbiblubber.Spellbook) | Core: ddn, encoding, hashing, encryption, utilities (this package) |
+| [`Robbiblubber.Spellbook.Backpack`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Backpack) | Appends a payload to a carrier file |
+| [`Robbiblubber.Spellbook.Windows`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Windows) | Windows support: shortcuts, file types, ini files |
+| [`Robbiblubber.Spellbook.Controls`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Controls) | Windows Forms controls                 |
+| [`Robbiblubber.Spellbook.Controls.Eto`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Controls.Eto) | Eto.Forms controls |
+| [`Robbiblubber.Spellbook.Controls.Eto.Wpf`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Controls.Eto.Wpf) | Eto platform library for Windows (WPF) |
+| [`Robbiblubber.Spellbook.Controls.Eto.Gtk`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Controls.Eto.Gtk) | Eto platform library for Linux (GTK)   |
+| [`Robbiblubber.Spellbook.Controls.Eto.Mac`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Controls.Eto.Mac) | Eto platform library for macOS         |
+
+
+## License
+
+[MIT](https://github.com/robbiblubber/Robbiblubber.Spellbook.NET/blob/master/Robbiblubber.Spellbook/license.txt)
+

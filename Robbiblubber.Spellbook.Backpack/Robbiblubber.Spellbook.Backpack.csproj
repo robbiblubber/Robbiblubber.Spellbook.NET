@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
@@ -9,7 +9,7 @@
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
     <Title>robbiblubber.org Spellbook Backpack Library</Title>
-    <Version>3.2.20</Version>
+    <Version>3.3.3</Version>
     <Authors>Alexander Lang</Authors>
     <Company>robbiblubber.org</Company>
     <Product>Robbiblubber Spellbook Libraries</Product>
@@ -18,7 +18,7 @@
     <PackageProjectUrl>https://robbiblubber.org/en/projects/spellbook/</PackageProjectUrl>
     <PackageIcon>nuget_robbiblubber.png</PackageIcon>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
-    <RepositoryUrl>https://bitbucket.org/robbiblubber/robbiblubber.spellbook.net/</RepositoryUrl>
+    <RepositoryUrl>https://github.com/robbiblubber/Robbiblubber.Spellbook.NET</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>file append</PackageTags>
     <PackageLicenseFile>license.txt</PackageLicenseFile>

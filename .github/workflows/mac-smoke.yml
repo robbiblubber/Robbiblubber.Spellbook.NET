@@ -1,0 +1,109 @@
+# Builds the Eto samples on macOS, starts them and uploads screenshots and logs.
+name: Mac smoke test
+
+on:
+  workflow_dispatch:
+    inputs:
+      full:
+        description: 'Screenshots of all pages in the light and the dark theme'
+        type: boolean
+        default: false
+  push:
+    branches: [ 'mac/**' ]
+
+permissions:
+  contents: write
+
+jobs:
+  smoke:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: System info
+        run: |
+          sw_vers
+          uname -m
+          dotnet --info | head -20
+
+      - name: Build samples
+        run: |
+          for p in Controls Themes Docking; do
+            dotnet build "Robbiblubber.Spellbook.Controls.Eto.Samples.$p" -c Debug 2>&1 | tee "build-$p.log" | grep -E "warning|error|Warn|Error" | sort -u || true
+          done
+
+      - name: Run samples and take screenshots
+        run: |
+          mkdir -p shots
+          run_sample() {
+            name="$1"; shift; tag="$1"; shift
+            dir="Robbiblubber.Spellbook.Controls.Eto.Samples.$name/bin/Debug"
+            rid="osx-$(uname -m | sed 's/x86_64/x64/')"
+            app=$(find "$dir" -maxdepth 3 -path "*$rid*" -name "*.app" -type d | head -1)
+            [ -z "$app" ] && app=$(find "$dir" -maxdepth 3 -name "*.app" -type d | head -1)
+            echo "Sample $name: app=$app"
+            if [ -n "$app" ]; then
+              exe=$(find "$app/Contents/MacOS" -type f -perm -u+x | head -1)
+            else
+              exe=$(find "$dir" -maxdepth 2 -type f -name "Robbiblubber.Spellbook.Controls.Eto.Samples.$name" | head -1)
+            fi
+            echo "  exe=$exe"
+            [ -z "$exe" ] && { ls -R "$dir" | head -50; return; }
+            "$exe" "$@" > "shots/$name-$tag.log" 2>&1 &
+            pid=$!
+            sleep 20
+            osascript -e 'tell application "System Events" to set frontmost of (first process whose unix id is '"$pid"') to true' || true
+            sleep 2
+            screencapture -x "shots/$name-$tag.png" || echo "screencapture failed"
+            if [ -n "$AXDUMP" ]; then /tmp/axdump $pid 16 > "shots/$name-$tag.ax.txt" 2>&1 || true; fi
+            kill $pid 2>/dev/null || true
+            sleep 2
+          }
+          # Accessibility dumps need the accessibility permission for the dump tool.
+          { swiftc -O -o /tmp/axdump .github/scripts/axdump.swift || echo "swiftc failed"
+          sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" "INSERT OR REPLACE INTO access (service,client,client_type,auth_value,auth_reason,auth_version,indirect_object_identifier,flags) VALUES ('kTCCServiceAccessibility','/tmp/axdump',1,2,4,1,'UNUSED',0);" || echo "TCC grant failed"; } > shots/ax-setup.log 2>&1
+          # A push takes the accessibility dumps (with screenshots in the light theme); a manual run with "full" also takes all pages
+          # in both themes. macOS runners count ten times against the minutes of the account.
+          AXDUMP=1 run_sample Controls ax-2 --page 2
+          AXDUMP=1 run_sample Themes ax
+          AXDUMP=1 run_sample Docking ax
+          run_sample Controls rtl-0 --rtl --page 0
+          run_sample Controls rtl-2 --rtl --page 2
+          if [ "${{ inputs.full }}" = "true" ]; then
+            for page in 0 1 2 3 4; do
+              run_sample Controls light-$page --page $page
+              run_sample Controls dark-$page --theme dark --page $page
+            done
+            run_sample Themes dark --theme dark
+            run_sample Docking dark --theme dark
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-smoke
+          path: |
+            shots/
+            build-*.log
+
+      # Artifacts are stored outside github.com; the results are also pushed to a branch so that they can be read with git.
+      - name: Push results to a branch
+        if: always()
+        run: |
+          mkdir -p /tmp/results
+          cp -R shots build-*.log /tmp/results/ 2>/dev/null || true
+          cd /tmp/results
+          git init -q -b results
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -qm "Mac smoke results ${GITHUB_RUN_ID}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" results:ci/mac-results

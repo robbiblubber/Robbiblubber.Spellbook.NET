@@ -17,14 +17,14 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
-    <PackageReference Include="NUnit" Version="4.4.0" />
-    <PackageReference Include="NUnit3TestAdapter" Version="6.1.0" />
-    <PackageReference Include="NUnit.Analyzers" Version="4.11.2">
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="NUnit" Version="5.0.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="6.4.0" />
+    <PackageReference Include="NUnit.Analyzers" Version="4.15.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="coverlet.collector" Version="6.0.4">
+    <PackageReference Include="coverlet.collector" Version="10.1.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
@@ -39,7 +39,7 @@
   </ItemGroup>
 
   <Target Name="CopyTestPlugin" AfterTargets="Build">
-    <MSBuild Projects="..\Robbiblubber.Spellbook.TestPlugin\Robbiblubber.Spellbook.TestPlugin.csproj" Targets="Build" Properties="TargetFramework=net8.0" RemoveProperties="TargetFrameworks;RuntimeIdentifier">
+    <MSBuild Projects="..\Robbiblubber.Spellbook.TestPlugin\Robbiblubber.Spellbook.TestPlugin.csproj" Targets="Build" Properties="TargetFramework=net10.0" RemoveProperties="TargetFrameworks;RuntimeIdentifier">
       <Output TaskParameter="TargetOutputs" ItemName="TestPluginAssembly" />
     </MSBuild>
     <ItemGroup>

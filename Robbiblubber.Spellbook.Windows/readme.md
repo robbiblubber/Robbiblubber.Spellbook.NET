@@ -1,20 +1,44 @@
-﻿# robbiblubber.org Spellbook Windows Support Library
+﻿# Spellbook Windows Support Library
+
+Shortcuts, file type and application registration, and ini files for Windows
+on .NET 10.
+
+[![NuGet](https://img.shields.io/nuget/v/Robbiblubber.Spellbook.Windows)](https://www.nuget.org/packages/Robbiblubber.Spellbook.Windows)
+[![Downloads](https://img.shields.io/nuget/dt/Robbiblubber.Spellbook.Windows)](https://www.nuget.org/packages/Robbiblubber.Spellbook.Windows)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/robbiblubber/Robbiblubber.Spellbook.NET/blob/master/Robbiblubber.Spellbook.Windows/license.txt)
+
+[Website](https://robbiblubber.org/en/projects/spellbook/) ·
+[Repository](https://github.com/robbiblubber/Robbiblubber.Spellbook.NET) ·
+[Issues](https://github.com/robbiblubber/Robbiblubber.Spellbook.NET/issues)
+
+
+## Quick start
+
+```
+dotnet add package Robbiblubber.Spellbook.Windows
+```
+
+```csharp
+using Robbiblubber.Spellbook.Windows;
+
+IniFile ini = new("settings.ini");
+int width = ini.GetInt32("window", "width", 800);
+ini.SetValue("window", "width", 1024);
+```
+
+**Contents:** [Shortcuts](#shortcuts) · [File types](#file-types) ·
+[Installed applications](#installed-applications) · [Scopes](#scopes) ·
+[Ini files](#ini-files) · [Related packages](#related-packages)
+
+
+## Overview
 
 The robbiblubber.org Spellbook Windows Support Library provides classes for
 Windows-specific operations: creating and reading shortcuts, registering file
 types, registering applications in the installed apps list and accessing ini
 files.
 
-The library targets .NET 8 and .NET 10 on Windows (`net8.0-windows`,
-`net10.0-windows`) and builds with the .NET SDK (`dotnet build`); Visual Studio
-is not required.
-
-The repository can be found at https://github.com/robbiblubber/Robbiblubber.Spellbook.NET.
-For general information see http://robbiblubber.org/.
-
-The robbiblubber.org Spellbook Windows Support Library is provided under the
-MIT license and may be used without restrictions under the conditions of this
-license agreement.
+The library targets .NET 10 on Windows.
 
 
 ## Shortcuts
@@ -138,3 +162,22 @@ comments, order and formatting of unchanged lines are kept when it is written.
   `DeleteKey()`, `DeleteSection()`, `Save()` and `Reload()`.
 - The encoding is detected (UTF-8 with or without BOM, UTF-16, otherwise the
   ANSI code page) and kept when saving; new files are UTF-8 without BOM.
+
+
+## Related packages
+
+| Package                                                        | Purpose                                                     |
+|----------------------------------------------------------------|-------------------------------------------------------------|
+| [`Robbiblubber.Spellbook`](https://www.nuget.org/packages/Robbiblubber.Spellbook) | Core: ddn, encoding, hashing, encryption, utilities |
+| [`Robbiblubber.Spellbook.Backpack`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Backpack) | Appends a payload to a carrier file |
+| [`Robbiblubber.Spellbook.Windows`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Windows) | Windows support: shortcuts, file types, ini files (this package) |
+| [`Robbiblubber.Spellbook.Controls`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Controls) | Windows Forms controls |
+| [`Robbiblubber.Spellbook.Controls.Eto`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Controls.Eto) | Eto.Forms controls |
+| [`Robbiblubber.Spellbook.Controls.Eto.Wpf`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Controls.Eto.Wpf) | Eto platform library for Windows (WPF) |
+| [`Robbiblubber.Spellbook.Controls.Eto.Gtk`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Controls.Eto.Gtk) | Eto platform library for Linux (GTK) |
+| [`Robbiblubber.Spellbook.Controls.Eto.Mac`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Controls.Eto.Mac) | Eto platform library for macOS |
+
+
+## License
+
+[MIT](https://github.com/robbiblubber/Robbiblubber.Spellbook.NET/blob/master/Robbiblubber.Spellbook.Windows/license.txt)

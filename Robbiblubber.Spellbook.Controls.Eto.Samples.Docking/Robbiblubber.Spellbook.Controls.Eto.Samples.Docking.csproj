@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Eto platform: WPF on Windows, macOS on Mac, GTK everywhere else. -->
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+    <RuntimeIdentifiers>osx-x64;osx-arm64</RuntimeIdentifiers>
+  </PropertyGroup>
+  <PropertyGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Robbiblubber.Spellbook.Controls.Samples.Docking</RootNamespace>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <GenerateDocumentationFile>True</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Icons\*.png" LogicalName="Icons.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Icons\*.ico" LogicalName="Icons.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Robbiblubber.Spellbook\Properties\AssemblyVersion.cs" Link="Properties\AssemblyVersion.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <PackageReference Include="Eto.Platform.Wpf" Version="2.13.0" />
+    <ProjectReference Include="..\Robbiblubber.Spellbook.Controls.Eto.Wpf\Robbiblubber.Spellbook.Controls.Eto.Wpf.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+    <PackageReference Include="Eto.Platform.Mac64" Version="2.13.0" />
+    <ProjectReference Include="..\Robbiblubber.Spellbook.Controls.Eto.Mac\Robbiblubber.Spellbook.Controls.Eto.Mac.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="!$([MSBuild]::IsOSPlatform('Windows')) And !$([MSBuild]::IsOSPlatform('OSX'))">
+    <PackageReference Include="Eto.Platform.Gtk" Version="2.13.0" />
+    <ProjectReference Include="..\Robbiblubber.Spellbook.Controls.Eto.Gtk\Robbiblubber.Spellbook.Controls.Eto.Gtk.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Robbiblubber.Spellbook.Controls.Eto\Robbiblubber.Spellbook.Controls.Eto.csproj" />
+  </ItemGroup>
+
+</Project>

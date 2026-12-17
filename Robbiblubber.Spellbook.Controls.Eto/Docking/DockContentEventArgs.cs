@@ -1,0 +1,32 @@
+﻿namespace Robbiblubber.Spellbook.Controls.Docking;
+
+using Eto.Forms;
+
+
+
+/// <summary>This class provides data for events that concern a form in a dock panel.</summary>
+public class DockContentEventArgs: EventArgs
+{
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	// constructors                                                                                                     //
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	/// <summary>Creates a new instance of this class.</summary>
+	/// <param name="content">Form.</param>
+	public DockContentEventArgs(Form? content)
+	{
+		Content = content;
+	}
+
+
+
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	// public properties                                                                                                //
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	/// <summary>Gets the form, NULL if there is none.</summary>
+	public Form? Content
+	{
+		get;
+	}
+}
