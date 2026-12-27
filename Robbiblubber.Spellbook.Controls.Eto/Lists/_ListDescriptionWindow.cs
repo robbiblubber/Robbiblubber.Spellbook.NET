@@ -124,7 +124,12 @@ internal sealed class _ListDescriptionWindow: Form
 
 		Rectangle bounds = Rectangle.Round(new RectangleF(x, y, width, height));
 		BackgroundColor = back;
+		bool visible = Visible;
 		if(Bounds != bounds) { Bounds = bounds; }
+
+		// GTK handles pending keys while the size changes; one of them may have closed the window
+		if(visible && !Visible) { return; }
+
 		if(!Visible)
 		{
 			Owner = owner;

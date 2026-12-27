@@ -16,7 +16,7 @@ public sealed class AutoCompletionAcceptedEventArgs: EventArgs
 	/// <param name="item">Accepted item.</param>
 	/// <param name="insertText">Inserted text.</param>
 	/// <param name="insertStart">Start index of the inserted text.</param>
-	public AutoCompletionAcceptedEventArgs(TextControl control, IAutoCompletionItem item, string insertText, int insertStart): base()
+	public AutoCompletionAcceptedEventArgs(Control control, IAutoCompletionItem item, string insertText, int insertStart): base()
 	{
 		Control = control;
 		Item = item;
@@ -31,7 +31,7 @@ public sealed class AutoCompletionAcceptedEventArgs: EventArgs
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 	/// <summary>Gets the control.</summary>
-	public TextControl Control
+	public Control Control
 	{
 		get;
 	}

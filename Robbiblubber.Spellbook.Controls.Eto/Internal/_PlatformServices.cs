@@ -324,4 +324,16 @@ internal class _PlatformServices
 	/// <param name="control">Control.</param>
 	internal virtual void _ApplyPadding(Control control)
 	{}
+
+
+	/// <summary>Lays out a line of text for an editor.</summary>
+	/// <param name="control">Control that shows the line.</param>
+	/// <param name="text">Text without line break.</param>
+	/// <param name="format">Format.</param>
+	/// <param name="runs">Colored parts in ascending order.</param>
+	/// <returns>Returns the layout.</returns>
+	internal virtual _LineLayout _CreateLineLayout(Control control, string text, _LineFormat format, IReadOnlyList<_TextRun> runs)
+	{
+		return new _EtoLineLayout(text, format, runs);
+	}
 }

@@ -722,7 +722,12 @@ internal sealed class _ListPopup: Form
 		_ThumbGrip = null;
 
 		Rectangle bounds = Rectangle.Round(new RectangleF(x, y, width, height));
+		bool visible = Visible;
 		if(Bounds != bounds) { Bounds = bounds; }
+
+		// GTK handles pending keys while the size changes; one of them may have closed the window
+		if(visible && !Visible) { return; }
+
 		if(!Visible)
 		{
 			Owner = owner;
@@ -794,7 +799,12 @@ internal sealed class _ListPopup: Form
 		_ThumbGrip = null;
 
 		Rectangle bounds = Rectangle.Round(new RectangleF(x, y, width, height));
+		bool visible = Visible;
 		if(Bounds != bounds) { Bounds = bounds; }
+
+		// GTK handles pending keys while the size changes; one of them may have closed the window
+		if(visible && !Visible) { return; }
+
 		_Rows = Math.Max(1, (int) ((height - 2f - footer) / row));
 		_TopIndex = Math.Clamp(_TopIndex, 0, Math.Max(0, _Items.Count - _Rows));
 		_EnsureVisible(_SelectedIndex);

@@ -1880,7 +1880,16 @@ public partial class ThemedTreeView: Drawable, IThemedControl, _IAccessibleContr
 	protected override void OnMouseUp(MouseEventArgs e)
 	{
 		base.OnMouseUp(e);
+
+		// GTK shows the context menu only for unhandled mouse events; it is shown here because the right button can also drag nodes.
+		bool menu = (Eto.Platform.Instance.IsGtk && (e.Buttons == MouseButtons.Alternate) && (_DragNode is ThemedTreeNode pressed) && (GetNodeAt(e.Location) == pressed));
 		_EndPress();
+		if(menu && (ContextMenu is not null))
+		{
+			ContextMenu.Show();
+			e.Handled = true;
+			return;
+		}
 
 		if(_PendingSelect is ThemedTreeNode pending)
 		{

@@ -17,7 +17,7 @@ public sealed class SignatureHelpSelectionChangedEventArgs: EventArgs
 	/// <param name="signatureIndex">Index of the displayed signature, -1 if no signature is displayed.</param>
 	/// <param name="parameterIndex">Index of the active parameter, -1 if no parameter is active.</param>
 	/// <param name="argumentIndex">Index of the argument at the caret, -1 if no signature is displayed.</param>
-	public SignatureHelpSelectionChangedEventArgs(TextControl control, SignatureInfo? signature, int signatureIndex, int parameterIndex, int argumentIndex): base()
+	public SignatureHelpSelectionChangedEventArgs(Control control, SignatureInfo? signature, int signatureIndex, int parameterIndex, int argumentIndex): base()
 	{
 		Control = control;
 		Signature = signature;
@@ -33,7 +33,7 @@ public sealed class SignatureHelpSelectionChangedEventArgs: EventArgs
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 	/// <summary>Gets the control.</summary>
-	public TextControl Control
+	public Control Control
 	{
 		get;
 	}

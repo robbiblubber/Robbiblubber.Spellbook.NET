@@ -391,4 +391,11 @@ internal sealed class _WpfPlatformServices: _PlatformServices
 
 		return new RectangleF(screen.X, screen.Y, Math.Max(1f, (float) rect.Width), (float) rect.Height);
 	}
+
+
+	/// <inheritdoc/>
+	internal override _LineLayout _CreateLineLayout(Control control, string text, _LineFormat format, IReadOnlyList<_TextRun> runs)
+	{
+		return ((control.ControlObject is WpfMedia.Visual visual) ? new _WpfLineLayout(visual, text, format, runs) : base._CreateLineLayout(control, text, format, runs));
+	}
 }

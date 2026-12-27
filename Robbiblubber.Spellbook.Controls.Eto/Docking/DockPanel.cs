@@ -381,11 +381,13 @@ public class DockPanel: Panel, IThemedControl
 
 
 	/// <summary>Takes over the positions of the splitters into the layout tree.</summary>
+	/// <remarks>Splitters that have not been laid out yet are left out, because their position is not valid. GTK reports a size of 1
+	///          for them.</remarks>
 	private void _SyncPositions()
 	{
 		foreach((Splitter Control, _DockSplit Node) i in _Splitters)
 		{
-			if(i.Control.Loaded && (i.Control.Width > 0) && (i.Control.Height > 0)) { i.Node._Position = i.Control.RelativePosition; }
+			if(i.Control.Loaded && (i.Control.Width > 1) && (i.Control.Height > 1)) { i.Node._Position = i.Control.RelativePosition; }
 		}
 	}
 
@@ -1948,14 +1950,20 @@ public class DockPanel: Panel, IThemedControl
 	/// <param name="sender">Sender.</param>
 	/// <param name="e">Event arguments.</param>
 	/// <remarks>Splitters that are added to a loaded panel calculate their position before they have their size, so the positions
-	///          are set again as soon as all splitters have been laid out.</remarks>
+	///          are set again as soon as all splitters have been laid out. GTK ignores a position that has not changed even if it
+	///          has collapsed the first panel, so the position is moved first in this case.</remarks>
 	private void _PositionTimer_Elapsed(object? sender, EventArgs e)
 	{
 		_PositionTicks++;
 		if(_Splitters.Any(m => (m.Control.Width <= 1) || (m.Control.Height <= 1)) && (_PositionTicks < 50)) { return; }
 
 		_PositionTimer.Stop();
-		foreach((Splitter Control, _DockSplit Node) i in Enumerable.Reverse(_Splitters)) { i.Control.RelativePosition = i.Node._Position; }
+		foreach((Splitter Control, _DockSplit Node) i in Enumerable.Reverse(_Splitters))
+		{
+			Size first = i.Control.Panel1.Size;
+			if(((i.Control.Orientation == Orientation.Horizontal) ? first.Width : first.Height) <= 1) { i.Control.Position++; }
+			i.Control.RelativePosition = i.Node._Position;
+		}
 	}
 
 
@@ -2054,6 +2062,19 @@ public class DockPanel: Panel, IThemedControl
 	{
 		base.OnPreLoad(e);
 		if(_Deferred) { _Layout(); }
+	}
+
+
+	/// <inheritdoc/>
+	/// <remarks>GTK may collapse a splitter that is built before the window has its size, so the positions are set again as soon as
+	///          all splitters have been laid out.</remarks>
+	protected override void OnLoadComplete(EventArgs e)
+	{
+		base.OnLoadComplete(e);
+		if(_Splitters.Count == 0) { return; }
+
+		_PositionTicks = 0;
+		_PositionTimer.Start();
 	}
 
 

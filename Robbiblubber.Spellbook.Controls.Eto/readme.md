@@ -1,47 +1,4 @@
-﻿# Spellbook Controls for Eto.Forms
-
-Themes and themed controls for cross-platform [Eto.Forms](https://github.com/picoe/Eto)
-apps on .NET 10: light and dark themes that switch at run time, self-drawn tree
-view, combo box, tabs and docking, and a theme editor, identical on Windows,
-Linux and macOS.
-
-[![NuGet](https://img.shields.io/nuget/v/Robbiblubber.Spellbook.Controls.Eto)](https://www.nuget.org/packages/Robbiblubber.Spellbook.Controls.Eto)
-[![Downloads](https://img.shields.io/nuget/dt/Robbiblubber.Spellbook.Controls.Eto)](https://www.nuget.org/packages/Robbiblubber.Spellbook.Controls.Eto)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/robbiblubber/Robbiblubber.Spellbook.NET/blob/master/Robbiblubber.Spellbook.Controls.Eto/license.txt)
-
-[Website](https://robbiblubber.org/en/projects/spellbook/) ·
-[Repository](https://github.com/robbiblubber/Robbiblubber.Spellbook.NET) ·
-[Issues](https://github.com/robbiblubber/Robbiblubber.Spellbook.NET/issues)
-
-
-## Quick start
-
-```
-dotnet add package Robbiblubber.Spellbook.Controls.Eto
-dotnet add package Robbiblubber.Spellbook.Controls.Eto.Wpf    # or .Gtk, .Mac
-```
-
-```csharp
-using Robbiblubber.Spellbook.Controls.Themes;
-
-ThemeManager.Load();                // restore the saved theme
-ThemeManager.Apply(mainWindow);     // theme the window and its controls
-ThemeManager.Theme = Theme.DARK;    // all controls repaint immediately
-```
-
-**Contents:** [Platform libraries](#platform-libraries) ·
-[Controls](#controls) · [Themes](#themes) ·
-[Images and icons](#images-and-icons) · [Menus](#menus) ·
-[Dialogs](#message-boxes-and-dialogs) · [Docking](#docking) ·
-[Edit commands](#edit-commands) · [Auto completion](#auto-completion) ·
-[Signature help](#signature-help) ·
-[Unhandled exceptions](#unhandled-exceptions) ·
-[Persistence](#persistence) · [Localization](#texts-and-localization) ·
-[Accessibility](#accessibility-and-right-to-left-layout) ·
-[Samples](#samples) · [Related packages](#related-packages)
-
-
-## Overview
+﻿# robbiblubber.org Spellbook Controls Library for Eto.Forms
 
 The robbiblubber.org Spellbook Controls Library for Eto.Forms provides themes,
 themed controls, components and utilities for cross-platform user interfaces
@@ -63,6 +20,14 @@ platform libraries `Robbiblubber.Spellbook.Controls.Eto.Wpf`,
 `Robbiblubber.Spellbook.Controls.Eto.Gtk` and
 `Robbiblubber.Spellbook.Controls.Eto.Mac` add native theming, accessibility and
 exception handling for their platform.
+
+The repository can be found at https://github.com/robbiblubber/Robbiblubber.Spellbook.NET.
+For general information see http://robbiblubber.org/.
+
+The robbiblubber.org Spellbook Controls Library for Eto.Forms is provided under
+the MIT license and may be used without restrictions under the conditions of
+this license agreement.
+
 
 ## Platform libraries
 
@@ -115,6 +80,31 @@ the user interface thread.
     scrolling (`NodeDrag`, `NodeDragOver`, `NodeDrop`). Holding Ctrl copies the
     nodes (`ThemedTreeNode.Clone`); dragging with the right mouse button shows
     a menu on drop (`DropMoveText`, `DropCopyText`, `DropCancelText`).
+- **`CodeEditor`** (prototype) is a self-drawn text editor with syntax colors,
+  line numbers and word wrap. It draws with the text engine of the platform
+  (WPF, Pango; on macOS with Eto.Forms for now), and only the visible lines.
+  - An `ICodeTokenizer` splits the text line by line into tokens
+    (`CodeTokenKind`), which are colored by the `CodeEditorColors`.
+  - The editor implements `IEditable` and works with an
+    `EditCommandProvider`; typing is undone word by word.
+  - Ctrl with the mouse wheel, plus or minus zooms (`Zoom`), Ctrl+0 resets it.
+  - `AutoCompletionProvider` and `SignatureHelpProvider` work with the editor as
+    with a text box. Their windows follow the text and its zoom factor.
+  - Screen readers are not supported yet.
+- **`MarkdownView`** (prototype) is a self-drawn view for Markdown with
+  headings, lists, task lists, quotes, alerts, tables, code blocks and links.
+  - A selection can start and end anywhere in the document. Ctrl+C copies it as
+    text, Ctrl+Shift+C as Markdown; code blocks have a copy button.
+  - `AddSection` adds sections with titles, for example the messages of a
+    conversation. `Append` adds text while it is received; only the last block
+    is read again, and the view stays at its end (`FollowEnd`).
+  - `Tokenizers` assigns an `ICodeTokenizer` to the language of code blocks.
+  - `LinkClick` handles links. By default, the view opens web and mail addresses
+    and scrolls to headings.
+  - Images are read from the `BaseDirectory` or from `data:` addresses. The view
+    never uses the network itself; set an `ImageLoader` to show other images.
+  - The Markdown is read with
+    [Markdig](https://github.com/xoofx/markdig) (BSD 2-Clause license).
 - **`ThemedTabControl`** is a self-drawn tab control (`ThemedTabPage`) with
   tabs at the top or bottom (`ThemedTabAlignment`), drawn as tabs, buttons or
   flat buttons (`ThemedTabAppearance`), with images and mnemonics. Tabs that do
@@ -398,8 +388,8 @@ on a floating document, and the shortcuts also work inside owned windows.
 
 ## Auto completion
 
-`AutoCompletionProvider` shows a completion list for `TextBox`, `TextArea` and
-`RichTextArea`. The API follows the Windows Forms component; images are set in
+`AutoCompletionProvider` shows a completion list for `TextBox`, `TextArea`,
+`RichTextArea` and `CodeEditor`. The API follows the Windows Forms component; images are set in
 `Images` by key instead of an `ImageList`, and colors that are not set (`null`)
 come from the theme of the control.
 
@@ -430,7 +420,13 @@ first; `AutoCompletionUsageHistory` keeps the counts per control and can be
 exported, imported and shared by several providers.
 
 The list is placed at the completed word on GTK and WPF, which report character
-positions; on other platforms it is placed below the control.
+positions; on other platforms it is placed below the control. In a `CodeEditor`
+it is placed at the word on every platform, and it closes when the word is
+scrolled out of view.
+
+Sources and parsers get the complete text with every request. For very long
+texts, let them read only the part they need; the `CodeEditor` sample passes
+only the current SQL statement.
 
 
 ## Signature help
@@ -642,22 +638,3 @@ and Linux (GTK):
   keyword highlighting.
 - **`Robbiblubber.Spellbook.Controls.Eto.Samples.SignatureHelp`** shows the
   signature help for a C-like and a SQL scenario.
-
-
-## Related packages
-
-| Package                                                        | Purpose                                                     |
-|----------------------------------------------------------------|-------------------------------------------------------------|
-| [`Robbiblubber.Spellbook`](https://www.nuget.org/packages/Robbiblubber.Spellbook) | Core: ddn, encoding, hashing, encryption, utilities |
-| [`Robbiblubber.Spellbook.Backpack`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Backpack) | Appends a payload to a carrier file |
-| [`Robbiblubber.Spellbook.Windows`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Windows) | Windows support: shortcuts, file types, ini files |
-| [`Robbiblubber.Spellbook.Controls`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Controls) | Windows Forms controls                 |
-| [`Robbiblubber.Spellbook.Controls.Eto`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Controls.Eto) | Eto.Forms controls (this package) |
-| [`Robbiblubber.Spellbook.Controls.Eto.Wpf`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Controls.Eto.Wpf) | Eto platform library for Windows (WPF) |
-| [`Robbiblubber.Spellbook.Controls.Eto.Gtk`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Controls.Eto.Gtk) | Eto platform library for Linux (GTK)   |
-| [`Robbiblubber.Spellbook.Controls.Eto.Mac`](https://www.nuget.org/packages/Robbiblubber.Spellbook.Controls.Eto.Mac) | Eto platform library for macOS         |
-
-
-## License
-
-[MIT](https://github.com/robbiblubber/Robbiblubber.Spellbook.NET/blob/master/Robbiblubber.Spellbook.Controls.Eto/license.txt)

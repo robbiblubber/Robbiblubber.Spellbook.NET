@@ -442,4 +442,11 @@ internal sealed class _GtkPlatformServices: _PlatformServices
 		window.Window.GetOrigin(out int ox, out int oy);
 		return new RectangleF(ox + tx + (bounds.X - (int) bounds.X), oy + ty + (bounds.Y - (int) bounds.Y), bounds.Width, bounds.Height);
 	}
+
+
+	/// <inheritdoc/>
+	internal override _LineLayout _CreateLineLayout(Control control, string text, _LineFormat format, IReadOnlyList<_TextRun> runs)
+	{
+		return ((control.ControlObject is Gtk.Widget widget) ? new _GtkLineLayout(widget, text, format, runs) : base._CreateLineLayout(control, text, format, runs));
+	}
 }

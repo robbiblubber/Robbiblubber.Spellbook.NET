@@ -24,7 +24,7 @@ public partial class AutoCompletionProvider: IDisposable
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 	/// <summary>Control bindings.</summary>
-	private readonly Dictionary<TextControl, _Binding> _Bindings = new();
+	private readonly Dictionary<Control, _Binding> _Bindings = new();
 
 	/// <summary>Popup window.</summary>
 	private _ListPopup? _Popup = null;
@@ -63,25 +63,6 @@ public partial class AutoCompletionProvider: IDisposable
 
 
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	// private static methods                                                                                           //
-	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-	/// <summary>Validates a control.</summary>
-	/// <param name="control">Control.</param>
-	/// <returns>Returns the control as a <see cref="TextControl"/>.</returns>
-	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
-	private static TextControl _Validate(Control control)
-	{
-		if(control is null) { throw new ArgumentNullException(nameof(control)); }
-		if(control is TextControl rval) { return rval; }
-
-		throw new ArgumentException("Control must be a TextBox, a TextArea or a RichTextArea.", nameof(control));
-	}
-
-
-
-	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	// private methods                                                                                                  //
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -89,11 +70,11 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <returns>Returns the binding.</returns>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	/// <exception cref="ObjectDisposedException">Thrown when the provider has been disposed.</exception>
 	private _Binding _Bind(Control control)
 	{
-		TextControl t = _Validate(control);
+		Control t = _TextTarget._Validate(control);
 
 		ObjectDisposedException.ThrowIf(_Disposed, this);
 		if(!_Bindings.TryGetValue(t, out _Binding? rval))
@@ -110,16 +91,16 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <returns>Returns the binding, or NULL if the control is not bound.</returns>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	private _Binding? _TryGetBinding(Control control)
 	{
-		return (_Bindings.TryGetValue(_Validate(control), out _Binding? rval) ? rval : null);
+		return (_Bindings.TryGetValue(_TextTarget._Validate(control), out _Binding? rval) ? rval : null);
 	}
 
 
 	/// <summary>Removes the binding of a control.</summary>
 	/// <param name="control">Control.</param>
-	private void _Unbind(TextControl control)
+	private void _Unbind(Control control)
 	{
 		if(_Bindings.Remove(control, out _Binding? binding)) { binding.Dispose(); }
 	}
@@ -600,7 +581,7 @@ public partial class AutoCompletionProvider: IDisposable
 
 
 	/// <summary>Gets the control with an active auto completion session.</summary>
-	public TextControl? ActiveControl
+	public Control? ActiveControl
 	{
 		get { return _ActiveBinding?.Control; }
 	}
@@ -615,7 +596,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <returns>Returns <c>true</c> if auto completion is enabled, otherwise returns <c>false</c>.</returns>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual bool GetAutoCompletionEnabled(Control control)
 	{
 		return _TryGetBinding(control)?.Enabled ?? false;
@@ -626,7 +607,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <param name="value">Value.</param>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual void SetAutoCompletionEnabled(Control control, bool value)
 	{
 		_Bind(control).Enabled = value;
@@ -637,7 +618,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <returns>Returns <c>true</c> if auto completion starts automatically, otherwise returns <c>false</c>.</returns>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual bool GetAutoStart(Control control)
 	{
 		return _TryGetBinding(control)?.AutoStart ?? true;
@@ -648,7 +629,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <param name="value">Value.</param>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual void SetAutoStart(Control control, bool value)
 	{
 		_Bind(control).AutoStart = value;
@@ -659,7 +640,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <returns>Returns the shortcut keys.</returns>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual Keys GetShortcutKeys(Control control)
 	{
 		return _TryGetBinding(control)?.ShortcutKeys ?? (Keys.Control | Keys.Space);
@@ -670,7 +651,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <param name="value">Value. <see cref="Keys.None"/> disables the shortcut.</param>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual void SetShortcutKeys(Control control, Keys value)
 	{
 		_Bind(control).ShortcutKeys = value;
@@ -681,7 +662,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <returns>Returns the match mode, or NULL if the provider setting is used.</returns>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual ListMatchMode? GetMatchMode(Control control)
 	{
 		return _TryGetBinding(control)?.MatchMode;
@@ -692,7 +673,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <param name="value">Value. NULL uses the provider setting.</param>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual void SetMatchMode(Control control, ListMatchMode? value)
 	{
 		_Bind(control).MatchMode = value;
@@ -703,7 +684,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <returns>Returns the filter mode, or NULL if the provider setting is used.</returns>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual ListFilterMode? GetFilterMode(Control control)
 	{
 		return _TryGetBinding(control)?.FilterMode;
@@ -714,7 +695,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <param name="value">Value. NULL uses the provider setting.</param>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual void SetFilterMode(Control control, ListFilterMode? value)
 	{
 		_Bind(control).FilterMode = value;
@@ -725,7 +706,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <returns>Returns the case sensitivity, or NULL if the provider setting is used.</returns>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual bool? GetCaseSensitive(Control control)
 	{
 		return _TryGetBinding(control)?.CaseSensitive;
@@ -736,7 +717,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <param name="value">Value. NULL uses the provider setting.</param>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual void SetCaseSensitive(Control control, bool? value)
 	{
 		_Bind(control).CaseSensitive = value;
@@ -747,7 +728,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <returns>Returns the word characters, or NULL if the provider setting is used.</returns>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual string? GetWordCharacters(Control control)
 	{
 		return _TryGetBinding(control)?.WordCharacters;
@@ -758,7 +739,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <param name="value">Value. NULL uses the provider setting.</param>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual void SetWordCharacters(Control control, string? value)
 	{
 		_Bind(control).WordCharacters = value;
@@ -769,7 +750,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <returns>Returns the trigger characters, or NULL if the provider setting is used.</returns>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual string? GetTriggerCharacters(Control control)
 	{
 		return _TryGetBinding(control)?.TriggerCharacters;
@@ -780,7 +761,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <param name="value">Value. NULL uses the provider setting.</param>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual void SetTriggerCharacters(Control control, string? value)
 	{
 		_Bind(control).TriggerCharacters = value;
@@ -791,7 +772,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <returns>Returns the commit characters, or NULL if the provider setting is used.</returns>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual string? GetCommitCharacters(Control control)
 	{
 		return _TryGetBinding(control)?.CommitCharacters;
@@ -802,7 +783,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <param name="value">Value. NULL uses the provider setting.</param>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual void SetCommitCharacters(Control control, string? value)
 	{
 		_Bind(control).CommitCharacters = value;
@@ -813,7 +794,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <returns>Returns the window size, or <see cref="Size.Empty"/> if the provider setting is used.</returns>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual Size GetBoxSize(Control control)
 	{
 		return _TryGetBinding(control)?.BoxSize ?? Size.Empty;
@@ -824,7 +805,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <param name="value">Value. <see cref="Size.Empty"/> uses the provider setting.</param>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual void SetBoxSize(Control control, Size value)
 	{
 		_Bind(control).BoxSize = value;
@@ -835,7 +816,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <returns>Returns the setting, or NULL if the provider setting is used.</returns>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual bool? GetBoxAutoSize(Control control)
 	{
 		return _TryGetBinding(control)?.BoxAutoSize;
@@ -846,7 +827,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <param name="value">Value. NULL uses the provider setting.</param>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual void SetBoxAutoSize(Control control, bool? value)
 	{
 		_Bind(control).BoxAutoSize = value;
@@ -857,7 +838,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <returns>Returns the setting, or NULL if the provider setting is used.</returns>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual bool? GetBoxResizable(Control control)
 	{
 		return _TryGetBinding(control)?.BoxResizable;
@@ -868,7 +849,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <param name="value">Value. NULL uses the provider setting.</param>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual void SetBoxResizable(Control control, bool? value)
 	{
 		_Bind(control).BoxResizable = value;
@@ -879,7 +860,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <returns>Returns the setting, or NULL if the provider setting is used.</returns>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual bool? GetUsageRanking(Control control)
 	{
 		return _TryGetBinding(control)?.UsageRanking;
@@ -890,7 +871,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <param name="value">Value. NULL uses the provider setting.</param>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual void SetUsageRanking(Control control, bool? value)
 	{
 		_Bind(control).UsageRanking = value;
@@ -901,7 +882,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <returns>Returns an object that resumes tracking when it is disposed.</returns>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	/// <remarks>Use this method for programmatic changes that should not end an auto completion session, for example syntax
 	///          highlighting or automatic formatting: <c>using(provider.SuspendTracking(textArea)) { ... }</c>. Calls can be nested.
 	///          When tracking is resumed, the session continues if the caret is still in the completed word, otherwise it ends.
@@ -919,7 +900,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <returns>Returns the source, or NULL if the provider source is used.</returns>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual IAutoCompletionSource? GetSource(Control control)
 	{
 		return _TryGetBinding(control)?.Source;
@@ -930,7 +911,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <param name="value">Value. NULL uses the provider source.</param>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual void SetSource(Control control, IAutoCompletionSource? value)
 	{
 		_Bind(control).Source = value;
@@ -940,7 +921,7 @@ public partial class AutoCompletionProvider: IDisposable
 	/// <summary>Starts auto completion for a control.</summary>
 	/// <param name="control">Control.</param>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	/// <exception cref="InvalidOperationException">Thrown when auto completion is not enabled for the control.</exception>
 	public virtual void ShowCompletion(Control control)
 	{

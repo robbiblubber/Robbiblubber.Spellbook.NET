@@ -21,7 +21,7 @@ public sealed class SignatureHelpContext
 	/// <param name="triggerCharacter">Trigger character, <c>'\0'</c> if the request has not been triggered by a character.</param>
 	/// <exception cref="ArgumentNullException">Thrown when the control, the text or the call is NULL.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">Thrown when the caret index is out of range.</exception>
-	public SignatureHelpContext(TextControl control, string text, int caretIndex, SignatureCall call, SignatureHelpTrigger trigger, char triggerCharacter)
+	public SignatureHelpContext(Control control, string text, int caretIndex, SignatureCall call, SignatureHelpTrigger trigger, char triggerCharacter)
 	{
 		Control = control ?? throw new ArgumentNullException(nameof(control));
 		Text = text ?? throw new ArgumentNullException(nameof(text));
@@ -42,7 +42,7 @@ public sealed class SignatureHelpContext
 
 	/// <summary>Gets the control.</summary>
 	/// <remarks>The control must only be accessed from the UI thread.</remarks>
-	public TextControl Control
+	public Control Control
 	{
 		get;
 	}

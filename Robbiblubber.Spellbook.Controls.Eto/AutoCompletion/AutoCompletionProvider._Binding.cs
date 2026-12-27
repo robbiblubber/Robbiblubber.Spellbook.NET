@@ -36,6 +36,9 @@ partial class AutoCompletionProvider
 		/// <summary>Parent provider.</summary>
 		private readonly AutoCompletionProvider _Parent;
 
+		/// <summary>Access to the text of the control.</summary>
+		private readonly _TextTarget _Target;
+
 		/// <summary>Enabled flag.</summary>
 		private bool _Enabled = false;
 
@@ -150,6 +153,9 @@ partial class AutoCompletionProvider
 		/// <summary>Window width of the current session; the window only grows within a session.</summary>
 		private float _SessionBoxWidth = 0f;
 
+		/// <summary>Font size the popup window has been measured with.</summary>
+		private float _FontSize = 0f;
+
 		/// <summary>Item reported by the last selection change notification.</summary>
 		private IAutoCompletionItem? _NotifiedItem = null;
 
@@ -168,10 +174,10 @@ partial class AutoCompletionProvider
 		/// <summary>Creates a new instance of this class.</summary>
 		/// <param name="parent">Parent provider.</param>
 		/// <param name="control">Control.</param>
-		public _Binding(AutoCompletionProvider parent, TextControl control)
+		public _Binding(AutoCompletionProvider parent, Control control)
 		{
 			_Parent = parent;
-			Control = control;
+			_Target = new _TextTarget(control);
 		}
 
 
@@ -260,7 +266,9 @@ partial class AutoCompletionProvider
 			if(_Hooked) { return; }
 
 			Control.KeyDown += Control_KeyDown;
-			Control.TextChanged += Control_TextChanged;
+			_Target._TextChanged += Control_TextChanged;
+			_Target._TextInput += Control_TextInput;
+			_Target._ViewChanged += Control_ViewChanged;
 			Control.MouseDown += Control_MouseDown;
 			Control.MouseWheel += Control_MouseWheel;
 			Control.LostFocus += Control_LostFocus;
@@ -276,7 +284,9 @@ partial class AutoCompletionProvider
 			if(!_Hooked) { return; }
 
 			Control.KeyDown -= Control_KeyDown;
-			Control.TextChanged -= Control_TextChanged;
+			_Target._TextChanged -= Control_TextChanged;
+			_Target._TextInput -= Control_TextInput;
+			_Target._ViewChanged -= Control_ViewChanged;
 			Control.MouseDown -= Control_MouseDown;
 			Control.MouseWheel -= Control_MouseWheel;
 			Control.LostFocus -= Control_LostFocus;
@@ -372,7 +382,7 @@ partial class AutoCompletionProvider
 		/// <returns>Returns the text.</returns>
 		private string _GetText()
 		{
-			return (Control.Text ?? string.Empty);
+			return _Target._Text;
 		}
 
 
@@ -380,7 +390,7 @@ partial class AutoCompletionProvider
 		/// <returns>Returns the start and the length of the selection.</returns>
 		private (int Start, int Length) _GetSelection()
 		{
-			return (_TextField._Get(Control)?._GetSelection() ?? (0, 0));
+			return _Target._GetSelection();
 		}
 
 
@@ -427,7 +437,7 @@ partial class AutoCompletionProvider
 		///          character positions.</returns>
 		private RectangleF _GetAnchor(string text)
 		{
-			RectangleF? rval = _PlatformServices._Current._GetCharacterBounds(Control, Math.Min(_ReplaceStart, text.Length));
+			RectangleF? rval = _Target._GetCharacterBounds(Math.Min(_ReplaceStart, text.Length));
 
 			if(rval is RectangleF bounds) { return bounds; }
 			return new RectangleF(Control.PointToScreen(PointF.Empty), new SizeF(1f, Control.Height));
@@ -445,6 +455,13 @@ partial class AutoCompletionProvider
 			SizeF maximum = _Parent.MaximumBoxSize;
 			SizeF size;
 
+			// the completed word may have been scrolled out of the editor
+			if(_Target._IsEditor && (_Target._GetCharacterBounds(Math.Min(_ReplaceStart, text.Length)) is null))
+			{
+				_Close(AutoCompletionCloseReason.CARET_MOVED);
+				return;
+			}
+
 			maximum = new SizeF(Math.Max(maximum.Width, minimum.Width), Math.Max(maximum.Height, minimum.Height));
 
 			if(!_UserBoxSize.IsEmpty)
@@ -453,7 +470,7 @@ partial class AutoCompletionProvider
 			}
 			else if(_BoxAutoSize)
 			{
-				_SessionBoxWidth = Math.Max(_SessionBoxWidth, _ListPopup._MeasureWidth(_Filtered, _HasImages, Control.Font));
+				_SessionBoxWidth = Math.Max(_SessionBoxWidth, _ListPopup._MeasureWidth(_Filtered, _HasImages, _Target._Font));
 				size = new SizeF(_SessionBoxWidth, maximum.Height);
 			}
 			else
@@ -464,6 +481,9 @@ partial class AutoCompletionProvider
 
 			popup._SetResizable(_BoxResizable, minimum, maximum);
 			popup._ShowAtLine(_GetAnchor(text), size, Control.ParentWindow);
+
+			// a pending key may have ended the session while the window was placed
+			if((_State == _SessionState.NONE) || (_Parent._ActiveBinding != this)) { return; }
 
 			_HookWindow(Control.ParentWindow);
 			UpdateSelection();
@@ -483,7 +503,7 @@ partial class AutoCompletionProvider
 			}
 
 			(Color Back, Color Fore, Color SelectionBack, Color SelectionFore, Color Detail, Color Border, Color Highlight) colors = _Parent._GetPopupColors(Control).Colors;
-			_Parent._GetDescriptionWindow()._ShowFor(popup.Bounds, item.Description, Control.Font, colors.Back, colors.Fore, colors.Border, _DESCRIPTION_WIDTH, Control.ParentWindow, popup._RightToLeft);
+			_Parent._GetDescriptionWindow()._ShowFor(popup.Bounds, item.Description, _Target._Font, colors.Back, colors.Fore, colors.Border, _DESCRIPTION_WIDTH, Control.ParentWindow, popup._RightToLeft);
 		}
 
 
@@ -505,7 +525,8 @@ partial class AutoCompletionProvider
 			_ListPopup rval = _Parent._GetPopup();
 			((Color Back, Color Fore, Color SelectionBack, Color SelectionFore, Color Detail, Color Border, Color Highlight) colors, Themes.Theme theme) = _Parent._GetPopupColors(Control);
 
-			rval._ApplyStyle(Control.Font, colors, theme, _Parent._GetImage, _Parent.HighlightStyle);
+			_FontSize = _Target._Font.Size;
+			rval._ApplyStyle(_Target._Font, colors, theme, _Parent._GetImage, _Parent.HighlightStyle);
 			rval._RightToLeft = TextDirection.IsRightToLeft(Control);
 
 			return rval;
@@ -712,7 +733,7 @@ partial class AutoCompletionProvider
 			AutoCompletionContext context;
 			int version;
 
-			if(_Disposed) { return; }
+			if(_Disposed || _Target._IsReadOnlyEditor) { return; }
 
 			_Cancellation?.Cancel();
 			_Cancellation = null;
@@ -1042,6 +1063,12 @@ partial class AutoCompletionProvider
 		/// <returns>Returns <c>true</c> if the item has been inserted, <c>false</c> if the insertion has been cancelled.</returns>
 		private bool _Accept(IAutoCompletionItem item)
 		{
+			if(_Target._IsReadOnlyEditor)
+			{
+				_Close(AutoCompletionCloseReason.CANCELLED);
+				return false;
+			}
+
 			string text = _GetText();
 			int caret = _GetCaret(text);
 			int start = Math.Min(_ReplaceStart, text.Length);
@@ -1064,18 +1091,7 @@ partial class AutoCompletionProvider
 			_Accepting = true;
 			try
 			{
-				_TextField? field = _TextField._Get(Control);
-
-				if(field is not null)
-				{
-					field._Select(replaceStart, replaceLength);
-					field._Insert(insert);
-					field._Select(newCaret, 0);
-				}
-				else
-				{
-					Control.Text = text.Remove(replaceStart, replaceLength).Insert(replaceStart, insert);
-				}
+				_Target._Replace(replaceStart, replaceLength, insert, newCaret - replaceStart);
 			}
 			finally { _Accepting = false; }
 
@@ -1217,7 +1233,17 @@ partial class AutoCompletionProvider
 			Keys alt = (modifiers & (Keys.Control | Keys.Alt));
 			if((!e.IsChar) || char.IsControl(e.KeyChar) || ((alt != Keys.None) && (alt != (Keys.Control | Keys.Alt)))) { return; }
 
-			char c = e.KeyChar;
+			// the characters of an editor follow as text input
+			if(!_Target._IsEditor) { _HandleCharacter(e.KeyChar); }
+		}
+
+
+		/// <summary>Handles a typed character before it is inserted.</summary>
+		/// <param name="c">Character.</param>
+		/// <remarks>The character is recorded for the text change that follows and may accept the selected item first (commit
+		///          characters).</remarks>
+		private void _HandleCharacter(char c)
+		{
 			if(_VisiblePopup?._SelectedItem is IAutoCompletionItem item)
 			{
 				bool commit = (((c == ' ') && _Parent.AcceptOnSpace) || _CommitCharacters.Contains(c));
@@ -1235,9 +1261,9 @@ partial class AutoCompletionProvider
 		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 		/// <summary>Gets the control.</summary>
-		public TextControl Control
+		public Control Control
 		{
-			get;
+			get { return _Target._Control; }
 		}
 
 
@@ -1363,6 +1389,7 @@ partial class AutoCompletionProvider
 		public void Start(AutoCompletionTrigger trigger)
 		{
 			_SuppressedWordStart = _SuppressedCaret = -1;
+			if(_State == _SessionState.NONE) { _Target._ScrollToCaret(); }
 			_ExplicitPending = ((trigger == AutoCompletionTrigger.SHORTCUT) || (trigger == AutoCompletionTrigger.MANUAL));
 			_Request(trigger, '\0', (_State == _SessionState.NONE));
 		}
@@ -1473,7 +1500,30 @@ partial class AutoCompletionProvider
 		/// <param name="e">Event arguments.</param>
 		private void Control_KeyDown(object? sender, KeyEventArgs e)
 		{
-			_HandleKey(e);
+			if(!_Target._IsComposing) { _HandleKey(e); }
+		}
+
+
+		/// <summary>Handles the TextInput event of an editor.</summary>
+		/// <param name="sender">Sending object.</param>
+		/// <param name="e">Event arguments.</param>
+		/// <remarks>An input method can insert several characters at once. The last one decides then.</remarks>
+		private void Control_TextInput(object? sender, TextInputEventArgs e)
+		{
+			if(e.Cancel || string.IsNullOrEmpty(e.Text) || char.IsControl(e.Text[^1])) { return; }
+			_HandleCharacter(e.Text[^1]);
+		}
+
+
+		/// <summary>Handles scrolling, zooming and resizing of an editor.</summary>
+		/// <remarks>The popup window follows the completed word and takes the new font size. The session ends if the word is no longer
+		///          visible.</remarks>
+		private void Control_ViewChanged()
+		{
+			if(_VisiblePopup is null) { return; }
+
+			if(_Target._Font.Size != _FontSize) { _SessionBoxWidth = 0f; }
+			_Position(_PreparePopup(), _GetText());
 		}
 
 
@@ -1564,7 +1614,7 @@ partial class AutoCompletionProvider
 				popup._Scroll((e.Delta.Height > 0f) ? -3 : 3);
 				e.Handled = true;
 			}
-			else
+			else if(!_Target._IsEditor)
 			{
 				Application.Instance.AsyncInvoke(() =>
 				{

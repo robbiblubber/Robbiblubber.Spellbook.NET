@@ -15,7 +15,7 @@ public sealed class SignatureHelpClosedEventArgs: EventArgs
 	/// <param name="control">Control.</param>
 	/// <param name="reason">Close reason.</param>
 	/// <param name="exception">Exception that caused the session to end, NULL if the session has not ended because of an error.</param>
-	public SignatureHelpClosedEventArgs(TextControl control, SignatureHelpCloseReason reason, Exception? exception = null): base()
+	public SignatureHelpClosedEventArgs(Control control, SignatureHelpCloseReason reason, Exception? exception = null): base()
 	{
 		Control = control;
 		Reason = reason;
@@ -29,7 +29,7 @@ public sealed class SignatureHelpClosedEventArgs: EventArgs
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 	/// <summary>Gets the control.</summary>
-	public TextControl Control
+	public Control Control
 	{
 		get;
 	}

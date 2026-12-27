@@ -1,5 +1,6 @@
 ﻿namespace Robbiblubber.Spellbook.UnitTests.Controls.Applications;
 
+using System.Reflection;
 using System.Runtime.Versioning;
 using System.Windows.Forms;
 
@@ -124,6 +125,15 @@ public class ExceptionHandlerTests
 			throw new InvalidOperationException(message);
 		}
 		catch(Exception ex) { return ex; }
+	}
+
+
+	/// <summary>Raises the Click event of a button.</summary>
+	/// <param name="button">Button.</param>
+	/// <remarks><see cref="Button.PerformClick()"/> does nothing as long as the window is not visible.</remarks>
+	private static void _Click(Button button)
+	{
+		typeof(Button).GetMethod("OnClick", (BindingFlags.Instance | BindingFlags.NonPublic))!.Invoke(button, new object[] { EventArgs.Empty });
 	}
 
 
@@ -335,7 +345,7 @@ public class ExceptionHandlerTests
 			using _ExceptionWindow w = ExceptionHandler._CreateWindow(error, "ctx", null, true);
 			Assert.That(w._ButtonReport, Is.Not.Null);
 
-			w._ButtonReport!.PerformClick();
+			_Click(w._ButtonReport!);
 
 			Assert.That(raised.Single().Exception, Is.SameAs(error));
 			Assert.That(raised.Single().Context, Is.EqualTo("ctx"));
@@ -354,11 +364,11 @@ public class ExceptionHandlerTests
 		int collapsed = w.ClientSize.Height;
 		Assert.That(w._DetailsShown, Is.False);
 
-		w._ButtonDetails.PerformClick();
+		_Click(w._ButtonDetails);
 		Assert.That(w._DetailsShown, Is.True);
 		Assert.That(w.ClientSize.Height, Is.GreaterThan(collapsed));
 
-		w._ButtonDetails.PerformClick();
+		_Click(w._ButtonDetails);
 		Assert.That(w._DetailsShown, Is.False);
 		Assert.That(w.ClientSize.Height, Is.EqualTo(collapsed));
 	}

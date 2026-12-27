@@ -27,7 +27,7 @@ public partial class SignatureHelpProvider: IDisposable
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 	/// <summary>Bindings by control.</summary>
-	private readonly Dictionary<TextControl, _Binding> _Bindings = new();
+	private readonly Dictionary<Control, _Binding> _Bindings = new();
 
 	/// <summary>Signature window.</summary>
 	private _SignatureHelpWindow? _Window = null;
@@ -60,25 +60,6 @@ public partial class SignatureHelpProvider: IDisposable
 
 
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	// private static methods                                                                                           //
-	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-	/// <summary>Validates a control.</summary>
-	/// <param name="control">Control.</param>
-	/// <returns>Returns the control as a <see cref="TextControl"/>.</returns>
-	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
-	private static TextControl _Validate(Control control)
-	{
-		if(control is null) { throw new ArgumentNullException(nameof(control)); }
-		if(control is TextControl rval) { return rval; }
-
-		throw new ArgumentException("Control must be a TextBox, a TextArea or a RichTextArea.", nameof(control));
-	}
-
-
-
-	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	// private methods                                                                                                  //
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -86,11 +67,11 @@ public partial class SignatureHelpProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <returns>Returns the binding.</returns>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	/// <exception cref="ObjectDisposedException">Thrown when the provider has been disposed.</exception>
 	private _Binding _Bind(Control control)
 	{
-		TextControl t = _Validate(control);
+		Control t = _TextTarget._Validate(control);
 
 		ObjectDisposedException.ThrowIf(_Disposed, this);
 		if(!_Bindings.TryGetValue(t, out _Binding? rval))
@@ -107,16 +88,16 @@ public partial class SignatureHelpProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <returns>Returns the binding, or NULL if the control is not bound.</returns>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	private _Binding? _TryGetBinding(Control control)
 	{
-		return (_Bindings.TryGetValue(_Validate(control), out _Binding? rval) ? rval : null);
+		return (_Bindings.TryGetValue(_TextTarget._Validate(control), out _Binding? rval) ? rval : null);
 	}
 
 
 	/// <summary>Removes the binding of a control.</summary>
 	/// <param name="control">Control.</param>
-	private void _Unbind(TextControl control)
+	private void _Unbind(Control control)
 	{
 		if(_Bindings.Remove(control, out _Binding? binding)) { binding.Dispose(); }
 	}
@@ -150,7 +131,7 @@ public partial class SignatureHelpProvider: IDisposable
 	/// <summary>Returns if the linked auto completion list is visible for a control.</summary>
 	/// <param name="control">Control.</param>
 	/// <returns>Returns <c>true</c> if the auto completion list is visible, otherwise returns <c>false</c>.</returns>
-	private bool _IsCompletionVisible(TextControl control)
+	private bool _IsCompletionVisible(Control control)
 	{
 		return ((_AutoCompletion is not null) && _AutoCompletion._IsListVisible(control));
 	}
@@ -384,7 +365,7 @@ public partial class SignatureHelpProvider: IDisposable
 
 
 	/// <summary>Gets the control with an active signature help session.</summary>
-	public TextControl? ActiveControl
+	public Control? ActiveControl
 	{
 		get { return _ActiveBinding?.Control; }
 	}
@@ -399,7 +380,7 @@ public partial class SignatureHelpProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <returns>Returns <c>true</c> if signature help is enabled, otherwise returns <c>false</c>.</returns>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual bool GetSignatureHelpEnabled(Control control)
 	{
 		return _TryGetBinding(control)?.Enabled ?? false;
@@ -410,7 +391,7 @@ public partial class SignatureHelpProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <param name="value">Value.</param>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	/// <exception cref="ObjectDisposedException">Thrown when the provider has been disposed.</exception>
 	public virtual void SetSignatureHelpEnabled(Control control, bool value)
 	{
@@ -422,7 +403,7 @@ public partial class SignatureHelpProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <returns>Returns <c>true</c> if signature help starts automatically, otherwise returns <c>false</c>.</returns>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual bool GetAutoStart(Control control)
 	{
 		return _TryGetBinding(control)?.AutoStart ?? true;
@@ -433,7 +414,7 @@ public partial class SignatureHelpProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <param name="value">Value.</param>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	/// <exception cref="ObjectDisposedException">Thrown when the provider has been disposed.</exception>
 	public virtual void SetAutoStart(Control control, bool value)
 	{
@@ -445,7 +426,7 @@ public partial class SignatureHelpProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <returns>Returns the shortcut keys.</returns>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual Keys GetShortcutKeys(Control control)
 	{
 		return _TryGetBinding(control)?.ShortcutKeys ?? (Keys.Control | Keys.Shift | Keys.Space);
@@ -456,7 +437,7 @@ public partial class SignatureHelpProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <param name="value">Value, <see cref="Keys.None"/> for no shortcut.</param>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	/// <exception cref="ObjectDisposedException">Thrown when the provider has been disposed.</exception>
 	public virtual void SetShortcutKeys(Control control, Keys value)
 	{
@@ -468,7 +449,7 @@ public partial class SignatureHelpProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <returns>Returns the trigger characters, or NULL if the provider setting applies.</returns>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual string? GetTriggerCharacters(Control control)
 	{
 		return _TryGetBinding(control)?.TriggerCharacters;
@@ -479,7 +460,7 @@ public partial class SignatureHelpProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <param name="value">Trigger characters, NULL to use the provider setting.</param>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	/// <exception cref="ObjectDisposedException">Thrown when the provider has been disposed.</exception>
 	public virtual void SetTriggerCharacters(Control control, string? value)
 	{
@@ -491,7 +472,7 @@ public partial class SignatureHelpProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <returns>Returns the source, or NULL if the provider source applies.</returns>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual ISignatureHelpSource? GetSource(Control control)
 	{
 		return _TryGetBinding(control)?.Source;
@@ -502,7 +483,7 @@ public partial class SignatureHelpProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <param name="value">Source, NULL to use the provider source.</param>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	/// <exception cref="ObjectDisposedException">Thrown when the provider has been disposed.</exception>
 	public virtual void SetSource(Control control, ISignatureHelpSource? value)
 	{
@@ -514,7 +495,7 @@ public partial class SignatureHelpProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <returns>Returns the parser, or NULL if the provider parser applies.</returns>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	public virtual ISignatureCallParser? GetParser(Control control)
 	{
 		return _TryGetBinding(control)?.Parser;
@@ -525,7 +506,7 @@ public partial class SignatureHelpProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <param name="value">Parser, NULL to use the provider parser.</param>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	/// <exception cref="ObjectDisposedException">Thrown when the provider has been disposed.</exception>
 	public virtual void SetParser(Control control, ISignatureCallParser? value)
 	{
@@ -539,7 +520,7 @@ public partial class SignatureHelpProvider: IDisposable
 	/// <remarks>Use this method when code changes the control text or formatting without changing the call at the caret, for example
 	///          a syntax highlighter. When tracking resumes, the call at the caret is checked again. Suspensions can be nested.</remarks>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	/// <exception cref="ObjectDisposedException">Thrown when the provider has been disposed.</exception>
 	public virtual IDisposable SuspendTracking(Control control)
 	{
@@ -554,7 +535,7 @@ public partial class SignatureHelpProvider: IDisposable
 	/// <param name="control">Control.</param>
 	/// <remarks>If the caret is not within the argument list of a call, nothing happens.</remarks>
 	/// <exception cref="ArgumentNullException">Thrown when the control is NULL.</exception>
-	/// <exception cref="ArgumentException">Thrown when the control is not a <see cref="TextControl"/>.</exception>
+	/// <exception cref="ArgumentException">Thrown when the control is neither a <see cref="TextControl"/> nor a <see cref="CodeEditor"/>.</exception>
 	/// <exception cref="InvalidOperationException">Thrown when signature help is not enabled for the control.</exception>
 	/// <exception cref="ObjectDisposedException">Thrown when the provider has been disposed.</exception>
 	public virtual void ShowSignatureHelp(Control control)

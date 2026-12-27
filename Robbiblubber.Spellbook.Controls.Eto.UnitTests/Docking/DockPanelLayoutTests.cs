@@ -175,6 +175,29 @@ public class DockPanelLayoutTests
 	}
 
 
+	/// <summary>Panes that are shown one after the other in a loaded window keep the sizes they ask for.</summary>
+	[Test]
+	public void KeepsSizesInLoadedWindow()
+	{
+		TestPlatform.Run(() =>
+		{
+			using DockPanel dock = new();
+			using Form window = new() { Content = dock, ClientSize = new Size(800, 600), ShowActivated = false };
+			_Output output = new();
+
+			window.Show();
+			dock.Show(new _Explorer());
+			string saved = dock.SaveLayout().ToString();
+			dock.Show(output);
+			dock.SetAutoHide(output, false);
+
+			Assert.That(saved, Does.Contain("position = 200;"));
+			Assert.That(dock.SaveLayout().ToString(), Does.Contain("position = 200;").And.Contain("position = 120;"));
+			window.Content = null;
+		});
+	}
+
+
 	/// <summary>NULL arguments are rejected.</summary>
 	[Test]
 	public void RejectsNull()

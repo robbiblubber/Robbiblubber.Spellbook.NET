@@ -27,6 +27,9 @@ partial class SignatureHelpProvider
 		/// <summary>Parent provider.</summary>
 		private readonly SignatureHelpProvider _Parent;
 
+		/// <summary>Access to the text of the control.</summary>
+		private readonly _TextTarget _Target;
+
 		/// <summary>Enabled flag.</summary>
 		private bool _Enabled = false;
 
@@ -81,10 +84,10 @@ partial class SignatureHelpProvider
 		/// <summary>Creates a new instance of this class.</summary>
 		/// <param name="parent">Parent provider.</param>
 		/// <param name="control">Control.</param>
-		public _Binding(SignatureHelpProvider parent, TextControl control)
+		public _Binding(SignatureHelpProvider parent, Control control)
 		{
 			_Parent = parent;
-			Control = control;
+			_Target = new _TextTarget(control);
 		}
 
 
@@ -143,7 +146,9 @@ partial class SignatureHelpProvider
 			if(_Hooked) { return; }
 
 			Control.KeyDown += Control_KeyDown;
-			Control.TextChanged += Control_TextChanged;
+			_Target._TextChanged += Control_TextChanged;
+			_Target._TextInput += Control_TextInput;
+			_Target._ViewChanged += Control_ViewChanged;
 			Control.MouseDown += Control_MouseDown;
 			Control.LostFocus += Control_LostFocus;
 			Control.UnLoad += Control_UnLoad;
@@ -158,7 +163,9 @@ partial class SignatureHelpProvider
 			if(!_Hooked) { return; }
 
 			Control.KeyDown -= Control_KeyDown;
-			Control.TextChanged -= Control_TextChanged;
+			_Target._TextChanged -= Control_TextChanged;
+			_Target._TextInput -= Control_TextInput;
+			_Target._ViewChanged -= Control_ViewChanged;
 			Control.MouseDown -= Control_MouseDown;
 			Control.LostFocus -= Control_LostFocus;
 			Control.UnLoad -= Control_UnLoad;
@@ -203,7 +210,7 @@ partial class SignatureHelpProvider
 		/// <returns>Returns the text.</returns>
 		private string _GetText()
 		{
-			return (Control.Text ?? string.Empty);
+			return _Target._Text;
 		}
 
 
@@ -212,7 +219,7 @@ partial class SignatureHelpProvider
 		/// <returns>Returns the caret index.</returns>
 		private int _GetCaret(string text)
 		{
-			return Math.Clamp(_TextField._Get(Control)?._GetSelection().Start ?? 0, 0, text.Length);
+			return Math.Clamp(_Target._GetSelection().Start, 0, text.Length);
 		}
 
 
@@ -222,7 +229,7 @@ partial class SignatureHelpProvider
 		///          positions.</returns>
 		private RectangleF _GetCharacterBounds(int index)
 		{
-			RectangleF? rval = _PlatformServices._Current._GetCharacterBounds(Control, index);
+			RectangleF? rval = _Target._GetCharacterBounds(index);
 
 			if(rval is RectangleF bounds) { return bounds; }
 			return new RectangleF(Control.PointToScreen(PointF.Empty), new SizeF(1f, Control.Height));
@@ -275,7 +282,10 @@ partial class SignatureHelpProvider
 		///          anchored at the start of the caret line.</remarks>
 		private void _Show()
 		{
-			if((_Call is null) || (_Signatures.Length == 0))
+			// the window stays hidden while the caret is scrolled out of the editor
+			bool visible = ((!_Target._IsEditor) || (_Target._GetCharacterBounds(_Target._GetSelection().Start) is not null));
+
+			if((_Call is null) || (_Signatures.Length == 0) || (!visible))
 			{
 				if(_Parent._ActiveBinding == this) { _Parent._Window?._Hide(); }
 				_NotifySelection();
@@ -285,18 +295,23 @@ partial class SignatureHelpProvider
 			_SignatureHelpWindow window = _Parent._GetWindow();
 			string text = _GetText();
 			int caret = _GetCaret(text);
-			RectangleF anchor = _GetCharacterBounds(Math.Min(_Call.NameStart, text.Length));
+			int nameStart = Math.Min(_Call.NameStart, text.Length);
+			bool scrolled = (_Target._IsEditor && (_Target._GetCharacterBounds(nameStart) is null));
+			RectangleF anchor = _GetCharacterBounds(nameStart);
 			RectangleF caretBounds = _GetCharacterBounds(caret);
 			(Color Back, Color Fore, Color Detail, Color Highlight, Color Border) colors = _Parent._GetWindowColors(Control);
 
-			if(Math.Abs(anchor.Top - caretBounds.Top) > (caretBounds.Height / 2f))
+			if(scrolled || (Math.Abs(anchor.Top - caretBounds.Top) > (caretBounds.Height / 2f)))
 			{
 				int lineStart = ((caret == 0) ? 0 : (text.LastIndexOf('\n', caret - 1) + 1));
 				anchor = new RectangleF(_GetCharacterBounds(lineStart).Left, caretBounds.Top, 1f, caretBounds.Height);
 			}
 
-			window._ApplyStyle(Control.Font, colors.Back, colors.Fore, colors.Detail, colors.Highlight, _Parent.HighlightStyle, colors.Border);
+			window._ApplyStyle(_Target._Font, colors.Back, colors.Fore, colors.Detail, colors.Highlight, _Parent.HighlightStyle, colors.Border);
 			window._ShowSignature(anchor, _Signatures[_SignatureIndex], _SignatureIndex, _Signatures.Length, _GetParameterIndex(), _Parent.ShowDescriptions, _Parent.MaximumWidth, Control.ParentWindow);
+
+			// a pending key may have ended the session while the window was placed
+			if((_State == _SessionState.NONE) || (_Parent._ActiveBinding != this)) { return; }
 
 			_HookWindow(Control.ParentWindow);
 			_NotifySelection();
@@ -320,6 +335,8 @@ partial class SignatureHelpProvider
 		private void _TryStart(SignatureHelpTrigger trigger, char triggerCharacter)
 		{
 			SignatureCall? call;
+
+			if((trigger == SignatureHelpTrigger.SHORTCUT) || (trigger == SignatureHelpTrigger.MANUAL)) { _Target._ScrollToCaret(); }
 
 			try
 			{
@@ -576,7 +593,8 @@ partial class SignatureHelpProvider
 				return;
 			}
 
-			if(e.IsChar && (!char.IsControl(e.KeyChar)) && ((e.Modifiers & (Keys.Control | Keys.Alt)) != Keys.Control) && ((e.Modifiers & (Keys.Control | Keys.Alt)) != Keys.Alt))
+			// the characters of an editor follow as text input
+			if(e.IsChar && (!_Target._IsEditor) && (!char.IsControl(e.KeyChar)) && ((e.Modifiers & (Keys.Control | Keys.Alt)) != Keys.Control) && ((e.Modifiers & (Keys.Control | Keys.Alt)) != Keys.Alt))
 			{
 				_KeyPending = true;
 				_KeyChar = e.KeyChar;
@@ -610,9 +628,9 @@ partial class SignatureHelpProvider
 		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 		/// <summary>Gets the control.</summary>
-		public TextControl Control
+		public Control Control
 		{
-			get;
+			get { return _Target._Control; }
 		}
 
 
@@ -783,7 +801,28 @@ partial class SignatureHelpProvider
 		/// <param name="e">Event arguments.</param>
 		private void Control_KeyDown(object? sender, KeyEventArgs e)
 		{
-			_HandleKey(e);
+			if(!_Target._IsComposing) { _HandleKey(e); }
+		}
+
+
+		/// <summary>Handles the TextInput event of an editor.</summary>
+		/// <param name="sender">Sending object.</param>
+		/// <param name="e">Event arguments.</param>
+		/// <remarks>An input method can insert several characters at once. The last one decides then.</remarks>
+		private void Control_TextInput(object? sender, TextInputEventArgs e)
+		{
+			if(e.Cancel || string.IsNullOrEmpty(e.Text) || char.IsControl(e.Text[^1])) { return; }
+			
+			_KeyPending = true;
+			_KeyChar = e.Text[^1];
+		}
+
+
+		/// <summary>Handles scrolling, zooming and resizing of an editor.</summary>
+		/// <remarks>The window follows the call and takes the new font size. It is hidden while the caret is not visible.</remarks>
+		private void Control_ViewChanged()
+		{
+			if(_State == _SessionState.ACTIVE) { _Show(); }
 		}
 
 

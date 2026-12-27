@@ -49,6 +49,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Robbiblubber.Spellbook.Cont
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Robbiblubber.Spellbook.Controls.Eto.Samples.AutoCompletion", "Robbiblubber.Spellbook.Controls.Eto.Samples.AutoCompletion\Robbiblubber.Spellbook.Controls.Eto.Samples.AutoCompletion.csproj", "{7C2E4A19-3B85-4F6D-9A07-E5D18B3C62F4}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Robbiblubber.Spellbook.Controls.Eto.Samples.CodeEditor", "Robbiblubber.Spellbook.Controls.Eto.Samples.CodeEditor\Robbiblubber.Spellbook.Controls.Eto.Samples.CodeEditor.csproj", "{AAC6782B-6C24-4A79-9C67-09C9439FD1C4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Robbiblubber.Spellbook.Controls.Eto.Samples.MarkdownView", "Robbiblubber.Spellbook.Controls.Eto.Samples.MarkdownView\Robbiblubber.Spellbook.Controls.Eto.Samples.MarkdownView.csproj", "{A112C86D-35E9-488C-9690-3094F9DCBD6E}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Robbiblubber.Spellbook.Controls.Eto.Samples.SignatureHelp", "Robbiblubber.Spellbook.Controls.Eto.Samples.SignatureHelp\Robbiblubber.Spellbook.Controls.Eto.Samples.SignatureHelp.csproj", "{9D3F5B2A-4C96-4E1B-8A27-F6E29C4D73A5}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Robbiblubber.Spellbook.Controls.Eto.Samples.Controls", "Robbiblubber.Spellbook.Controls.Eto.Samples.Controls\Robbiblubber.Spellbook.Controls.Eto.Samples.Controls.csproj", "{4A6C1E83-2F57-4B9D-8E14-C3B72D5F9A06}"
@@ -349,6 +353,30 @@ Global
 		{7C2E4A19-3B85-4F6D-9A07-E5D18B3C62F4}.Release|x64.Build.0 = Release|Any CPU
 		{7C2E4A19-3B85-4F6D-9A07-E5D18B3C62F4}.Release|x86.ActiveCfg = Release|Any CPU
 		{7C2E4A19-3B85-4F6D-9A07-E5D18B3C62F4}.Release|x86.Build.0 = Release|Any CPU
+		{AAC6782B-6C24-4A79-9C67-09C9439FD1C4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AAC6782B-6C24-4A79-9C67-09C9439FD1C4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AAC6782B-6C24-4A79-9C67-09C9439FD1C4}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{AAC6782B-6C24-4A79-9C67-09C9439FD1C4}.Debug|x64.Build.0 = Debug|Any CPU
+		{AAC6782B-6C24-4A79-9C67-09C9439FD1C4}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{AAC6782B-6C24-4A79-9C67-09C9439FD1C4}.Debug|x86.Build.0 = Debug|Any CPU
+		{AAC6782B-6C24-4A79-9C67-09C9439FD1C4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AAC6782B-6C24-4A79-9C67-09C9439FD1C4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AAC6782B-6C24-4A79-9C67-09C9439FD1C4}.Release|x64.ActiveCfg = Release|Any CPU
+		{AAC6782B-6C24-4A79-9C67-09C9439FD1C4}.Release|x64.Build.0 = Release|Any CPU
+		{AAC6782B-6C24-4A79-9C67-09C9439FD1C4}.Release|x86.ActiveCfg = Release|Any CPU
+		{AAC6782B-6C24-4A79-9C67-09C9439FD1C4}.Release|x86.Build.0 = Release|Any CPU
+		{A112C86D-35E9-488C-9690-3094F9DCBD6E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A112C86D-35E9-488C-9690-3094F9DCBD6E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A112C86D-35E9-488C-9690-3094F9DCBD6E}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{A112C86D-35E9-488C-9690-3094F9DCBD6E}.Debug|x64.Build.0 = Debug|Any CPU
+		{A112C86D-35E9-488C-9690-3094F9DCBD6E}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{A112C86D-35E9-488C-9690-3094F9DCBD6E}.Debug|x86.Build.0 = Debug|Any CPU
+		{A112C86D-35E9-488C-9690-3094F9DCBD6E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A112C86D-35E9-488C-9690-3094F9DCBD6E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A112C86D-35E9-488C-9690-3094F9DCBD6E}.Release|x64.ActiveCfg = Release|Any CPU
+		{A112C86D-35E9-488C-9690-3094F9DCBD6E}.Release|x64.Build.0 = Release|Any CPU
+		{A112C86D-35E9-488C-9690-3094F9DCBD6E}.Release|x86.ActiveCfg = Release|Any CPU
+		{A112C86D-35E9-488C-9690-3094F9DCBD6E}.Release|x86.Build.0 = Release|Any CPU
 		{9D3F5B2A-4C96-4E1B-8A27-F6E29C4D73A5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{9D3F5B2A-4C96-4E1B-8A27-F6E29C4D73A5}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9D3F5B2A-4C96-4E1B-8A27-F6E29C4D73A5}.Debug|x64.ActiveCfg = Debug|Any CPU

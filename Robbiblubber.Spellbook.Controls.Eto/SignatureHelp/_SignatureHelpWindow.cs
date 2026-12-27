@@ -401,7 +401,12 @@ internal sealed class _SignatureHelpWindow: Form
 		x = Math.Max(area.Left, Math.Min(x, area.Right - size.Width));
 
 		Rectangle bounds = Rectangle.Round(new RectangleF(x, y, size.Width, size.Height));
+		bool visible = Visible;
 		if(Bounds != bounds) { Bounds = bounds; }
+
+		// GTK handles pending keys while the size changes; one of them may have closed the window
+		if(visible && !Visible) { return; }
+
 		if(!Visible)
 		{
 			Owner = owner;

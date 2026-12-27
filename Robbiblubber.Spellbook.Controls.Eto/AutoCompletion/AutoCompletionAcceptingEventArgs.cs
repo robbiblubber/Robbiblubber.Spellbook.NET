@@ -21,7 +21,7 @@ public sealed class AutoCompletionAcceptingEventArgs: CancelEventArgs
 	/// <param name="caretPosition">Caret position relative to the start of the inserted text.</param>
 	/// <param name="replaceStart">Start index of the replaced text range.</param>
 	/// <param name="replaceLength">Length of the replaced text range.</param>
-	public AutoCompletionAcceptingEventArgs(TextControl control, IAutoCompletionItem item, string insertText, int? caretPosition, int replaceStart, int replaceLength): base()
+	public AutoCompletionAcceptingEventArgs(Control control, IAutoCompletionItem item, string insertText, int? caretPosition, int replaceStart, int replaceLength): base()
 	{
 		Control = control;
 		Item = item;
@@ -38,7 +38,7 @@ public sealed class AutoCompletionAcceptingEventArgs: CancelEventArgs
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 	/// <summary>Gets the control.</summary>
-	public TextControl Control
+	public Control Control
 	{
 		get;
 	}

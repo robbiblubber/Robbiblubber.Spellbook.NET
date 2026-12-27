@@ -15,7 +15,7 @@ public sealed class AutoCompletionClosedEventArgs: EventArgs
 	/// <param name="control">Control.</param>
 	/// <param name="reason">Close reason.</param>
 	/// <param name="exception">Exception that caused the session to end.</param>
-	public AutoCompletionClosedEventArgs(TextControl control, AutoCompletionCloseReason reason, Exception? exception = null): base()
+	public AutoCompletionClosedEventArgs(Control control, AutoCompletionCloseReason reason, Exception? exception = null): base()
 	{
 		Control = control;
 		Reason = reason;
@@ -29,7 +29,7 @@ public sealed class AutoCompletionClosedEventArgs: EventArgs
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 	/// <summary>Gets the control.</summary>
-	public TextControl Control
+	public Control Control
 	{
 		get;
 	}

@@ -12,7 +12,8 @@ using NUnit.Framework;
 ///          system (WPF on Windows, GTK elsewhere); on Linux, GTK needs a display, for example Xvfb.</para>
 ///          <para>The application is created on the thread that runs the tests, without a message loop, so the tests can use the
 ///          platform directly. NUnit runs the tests of this assembly on one thread, because none of them is parallelizable;
-///          <see cref="Run(Action)"/> checks this.</para></remarks>
+///          on Windows this is an STA thread, which WPF needs (see the attribute of the assembly). <see cref="Run(Action)"/>
+///          checks the thread.</para></remarks>
 [SetUpFixture]
 public class TestPlatform
 {

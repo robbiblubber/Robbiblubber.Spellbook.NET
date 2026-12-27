@@ -14,7 +14,7 @@ public sealed class AutoCompletionSelectionChangedEventArgs: EventArgs
 	/// <summary>Creates a new instance of this class.</summary>
 	/// <param name="control">Control.</param>
 	/// <param name="item">Selected item.</param>
-	public AutoCompletionSelectionChangedEventArgs(TextControl control, IAutoCompletionItem? item): base()
+	public AutoCompletionSelectionChangedEventArgs(Control control, IAutoCompletionItem? item): base()
 	{
 		Control = control;
 		Item = item;
@@ -27,7 +27,7 @@ public sealed class AutoCompletionSelectionChangedEventArgs: EventArgs
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 	/// <summary>Gets the control.</summary>
-	public TextControl Control
+	public Control Control
 	{
 		get;
 	}
