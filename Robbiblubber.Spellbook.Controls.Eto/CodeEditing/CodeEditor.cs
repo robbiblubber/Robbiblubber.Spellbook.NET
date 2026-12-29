@@ -1779,6 +1779,67 @@ public class CodeEditor: Drawable, IThemedControl, IEditable
 	}
 
 
+	/// <summary>Finds a text from the selection on, selects it and scrolls it into view. At the end, the search continues at the start of the text.</summary>
+	/// <param name="search">Search.</param>
+	/// <param name="backwards">Determines if the text before the selection is searched first.</param>
+	/// <returns>Returns if the text has been found.</returns>
+	/// <exception cref="System.Text.RegularExpressions.RegexMatchTimeoutException">Thrown when the regular expression takes too long.</exception>
+	public CodeSearchResult Find(CodeSearch search, bool backwards = false)
+	{
+		string text = Text;
+		CodeSearchResult rval = CodeSearchResult.FOUND;
+		(int Position, int Length)? match = search._Find(text, (backwards ? SelectionStart : (SelectionStart + SelectionLength)), backwards);
+
+		if(match is null)
+		{
+			rval = CodeSearchResult.WRAPPED;
+			match = search._Find(text, (backwards ? int.MaxValue : 0), backwards);
+		}
+		if(match is not (int Position, int Length) found) { return CodeSearchResult.NOT_FOUND; }
+
+		_EndComposition();
+		Select(found.Position, found.Length);
+		return rval;
+	}
+
+
+	/// <summary>Replaces the selection if it is a match of a search.</summary>
+	/// <param name="search">Search.</param>
+	/// <param name="replacement">Replacement. For a regular expression it can contain groups, e.g. <c>$1</c>.</param>
+	/// <returns>Returns TRUE if the selection has been replaced, FALSE if it is not a match or the text cannot be edited.</returns>
+	/// <exception cref="System.Text.RegularExpressions.RegexMatchTimeoutException">Thrown when the regular expression takes too long.</exception>
+	public bool ReplaceSelection(CodeSearch search, string replacement)
+	{
+		if(!_CanEdit || (search._GetReplacement(Text, SelectionStart, SelectionLength, replacement) is not string text)) { return false; }
+
+		_EndComposition();
+		_ReplaceSelection(text, _EditKind.SINGLE);
+		return true;
+	}
+
+
+	/// <summary>Replaces all matches of a search. This is one step for undo.</summary>
+	/// <param name="search">Search.</param>
+	/// <param name="replacement">Replacement. For a regular expression it can contain groups, e.g. <c>$1</c>.</param>
+	/// <param name="selectionOnly">Determines if only matches in the selection are replaced.</param>
+	/// <returns>Returns the number of matches that have been replaced.</returns>
+	/// <exception cref="System.Text.RegularExpressions.RegexMatchTimeoutException">Thrown when the regular expression takes too long.</exception>
+	public int ReplaceAll(CodeSearch search, string replacement, bool selectionOnly = false)
+	{
+		string text = Text;
+		(int Position, int Length, string Text, int Count) result;
+
+		if(!_CanEdit) { return 0; }
+
+		result = search._ReplaceAll(text, (selectionOnly ? SelectionStart : 0), (selectionOnly ? (SelectionStart + SelectionLength) : text.Length), replacement);
+		if(result.Count == 0) { return 0; }
+
+		_EndComposition();
+		_Replace(result.Position, result.Length, result.Text, _EditKind.SINGLE);
+		return result.Count;
+	}
+
+
 	/// <summary>Scrolls the text so that the cursor is visible.</summary>
 	public void ScrollToCaret()
 	{

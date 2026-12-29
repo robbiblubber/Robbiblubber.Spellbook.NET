@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Documentation of the assemblies and namespaces of Robbiblubber.Spellbook.NET for DocWelder.
+     Enter this file in the field "Documentation" of the code base. -->
+<doc>
+	<members>
+
+		<!-- assemblies -->
+
+		<member name="A:Robbiblubber.Spellbook.dll">
+			<summary>The Spellbook Core Library: Diabolic Data Notation (ddn), encoding, hashing, encryption and utility classes for all kinds of applications.</summary>
+			<remarks>The library targets .NET 10 and contains no platform-dependent code.</remarks>
+		</member>
+
+		<member name="A:Robbiblubber.Spellbook.Backpack.dll">
+			<summary>The Spellbook Backpack Library: appends a payload to a carrier file and reads it back, for example data that an executable reads at run time.</summary>
+			<remarks>The library targets .NET 10 and contains no platform-dependent code.</remarks>
+		</member>
+
+		<member name="A:Robbiblubber.Spellbook.Windows.dll">
+			<summary>The Spellbook Windows Support Library: shortcuts, file types, installed applications and ini files.</summary>
+			<remarks>The library targets .NET 10 on Windows.</remarks>
+		</member>
+
+		<member name="A:Robbiblubber.Spellbook.Controls.Eto.dll">
+			<summary>The Spellbook Controls Library for Eto.Forms: themes, themed controls, components and utilities for cross-platform user interfaces.</summary>
+			<remarks>
+				<para>The library targets .NET 10 and contains no platform-dependent code. The platform libraries <c>Robbiblubber.Spellbook.Controls.Eto.Wpf</c>,
+				<c>Robbiblubber.Spellbook.Controls.Eto.Gtk</c> and <c>Robbiblubber.Spellbook.Controls.Eto.Mac</c> add the support of the operating systems.</para>
+				<para>It uses the same theme model as the library for Windows Forms, so theme files, window layouts and recent lists can be shared between both.</para>
+			</remarks>
+		</member>
+
+		<member name="A:Robbiblubber.Spellbook.Controls.Eto.Wpf.dll">
+			<summary>The WPF platform library of the Spellbook Controls Library for Eto.Forms: native theming, accessibility and exception handling on Windows.</summary>
+			<remarks>The library contains no public types. It is loaded automatically on the Eto.Forms platform WPF if the assembly is present; referencing the package is enough.</remarks>
+		</member>
+
+		<member name="A:Robbiblubber.Spellbook.Controls.Eto.Gtk.dll">
+			<summary>The GTK platform library of the Spellbook Controls Library for Eto.Forms: native theming, accessibility and exception handling on Linux.</summary>
+			<remarks>The library contains no public types. It is loaded automatically on the Eto.Forms platform GTK if the assembly is present; referencing the package is enough.</remarks>
+		</member>
+
+		<member name="A:Robbiblubber.Spellbook.Controls.Eto.Mac.dll">
+			<summary>The macOS platform library of the Spellbook Controls Library for Eto.Forms: self-drawn controls, accessibility and exception handling on macOS.</summary>
+			<remarks>The library contains no public types. It is loaded automatically on the Eto.Forms platform for macOS if the assembly is present; referencing the package is enough.</remarks>
+		</member>
+
+
+		<!-- namespaces -->
+
+		<member name="N:Robbiblubber.Spellbook">
+			<summary>Contains the core classes: Diabolic Data Notation, encoding, hashing, encryption and utilities.</summary>
+			<remarks>
+				<para>Start with <see cref="T:Robbiblubber.Spellbook.Ddn"/> and <see cref="T:Robbiblubber.Spellbook.DdnElement"/> to read, write and serialize ddn, a
+				hierarchical key-value format for configuration files and data interchange.</para>
+				<list type="bullet">
+					<item><description><b>Encoding:</b> encoders such as <see cref="T:Robbiblubber.Spellbook.Base64"/>, <see cref="T:Robbiblubber.Spellbook.Base62"/>,
+						<see cref="T:Robbiblubber.Spellbook.Hex"/> and <see cref="T:Robbiblubber.Spellbook.GZip"/> implement <see cref="T:Robbiblubber.Spellbook.IEncoder"/>.</description></item>
+					<item><description><b>Hashing:</b> algorithms such as <see cref="T:Robbiblubber.Spellbook.SHA256"/> implement <see cref="T:Robbiblubber.Spellbook.IHash"/>;
+						<see cref="T:Robbiblubber.Spellbook.Argon2"/> and <see cref="T:Robbiblubber.Spellbook.Pbkdf2"/> hash passwords.</description></item>
+					<item><description><b>Encryption:</b> <see cref="T:Robbiblubber.Spellbook.AESGCM"/> encrypts and authenticates data.</description></item>
+					<item><description><b>Applications:</b> <see cref="T:Robbiblubber.Spellbook.PluginLoader"/>, <see cref="T:Robbiblubber.Spellbook.SingleInstance"/> and
+						<see cref="T:Robbiblubber.Spellbook.FileErrorLog"/>.</description></item>
+					<item><description><b>Utilities:</b> classes with the suffix <c>Op</c>, e.g. <see cref="T:Robbiblubber.Spellbook.StringOp"/>,
+						<see cref="T:Robbiblubber.Spellbook.PathOp"/> and <see cref="T:Robbiblubber.Spellbook.FileOp"/>, provide methods for frequent tasks.</description></item>
+				</list>
+			</remarks>
+		</member>
+
+		<member name="N:Robbiblubber.Spellbook.Backpack">
+			<summary>Contains the classes that append a payload to a carrier file and read it back.</summary>
+			<remarks><see cref="T:Robbiblubber.Spellbook.Backpack.Packer"/> packs and unpacks files, <see cref="T:Robbiblubber.Spellbook.Backpack.PayloadInfo"/> describes a payload.</remarks>
+		</member>
+
+		<member name="N:Robbiblubber.Spellbook.Windows">
+			<summary>Contains classes for the integration of applications into Windows.</summary>
+			<remarks>
+				<para><see cref="T:Robbiblubber.Spellbook.Windows.Shortcut"/> creates and reads shortcuts, <see cref="T:Robbiblubber.Spellbook.Windows.FileAssociation"/> registers file
+				types, <see cref="T:Robbiblubber.Spellbook.Windows.ApplicationRegistration"/> adds an application to the list of installed apps and
+				<see cref="T:Robbiblubber.Spellbook.Windows.IniFile"/> reads and writes ini files.</para>
+			</remarks>
+		</member>
+
+		<member name="N:Robbiblubber.Spellbook.Controls">
+			<summary>Contains themed controls and components for cross-platform user interfaces with Eto.Forms, for example auto completion, edit commands, recent files and persistent window layouts.</summary>
+			<remarks>
+				<para>The library for Windows Forms uses the same namespace. Most types exist in both libraries with the same name.</para>
+				<list type="bullet">
+					<item><description><b>Input:</b> <see cref="T:Robbiblubber.Spellbook.Controls.AutoCompletionProvider"/>, <see cref="T:Robbiblubber.Spellbook.Controls.SignatureHelpProvider"/> and
+						<see cref="T:Robbiblubber.Spellbook.Controls.EditCommandProvider"/> extend the text boxes of an application.</description></item>
+					<item><description><b>Persistence:</b> <see cref="T:Robbiblubber.Spellbook.Controls.WindowLayoutProvider"/> and <see cref="T:Robbiblubber.Spellbook.Controls.RecentFileList"/>
+						remember window positions and files.</description></item>
+					<item><description><b>Controls:</b> <see cref="T:Robbiblubber.Spellbook.Controls.ThemedButton"/>, <see cref="T:Robbiblubber.Spellbook.Controls.ThemedTextBox"/>,
+						<see cref="T:Robbiblubber.Spellbook.Controls.ThemedComboBox"/> and others take their colors from the current theme.</description></item>
+					<item><description><b>Applications:</b> <see cref="T:Robbiblubber.Spellbook.Controls.MultiFormApplicationContext"/> runs applications with several windows,
+						<see cref="T:Robbiblubber.Spellbook.Controls.ExceptionHandler"/> handles and reports unhandled exceptions.</description></item>
+					<item><description><b>Text:</b> <see cref="T:Robbiblubber.Spellbook.Controls.CodeEditor"/> and <see cref="T:Robbiblubber.Spellbook.Controls.MarkdownView"/> edit code and
+						show Markdown.</description></item>
+				</list>
+			</remarks>
+		</member>
+
+		<member name="N:Robbiblubber.Spellbook.Controls.Docking">
+			<summary>Contains a dock panel with docked panes, document tabs and floating windows for Eto.Forms.</summary>
+			<remarks>Start with <see cref="T:Robbiblubber.Spellbook.Controls.Docking.DockPanel"/>. It shows any Eto.Forms form as a pane. A
+				<see cref="T:Robbiblubber.Spellbook.Controls.Docking.DockSpace"/> connects several dock panels, so that panes can be dragged between them.</remarks>
+		</member>
+
+		<member name="N:Robbiblubber.Spellbook.Controls.Themes">
+			<summary>Contains the themes, their colors and the classes that apply, edit and store them.</summary>
+			<remarks>
+				<para><see cref="T:Robbiblubber.Spellbook.Controls.Themes.ThemeManager"/> applies a <see cref="T:Robbiblubber.Spellbook.Controls.Themes.Theme"/> to all windows of the
+				application. A <see cref="T:Robbiblubber.Spellbook.Controls.Themes.ThemeAdapter`1"/> colors controls that do not support themes themselves, and
+				<see cref="T:Robbiblubber.Spellbook.Controls.Themes.DdnThemeStore"/> stores the selected and the custom themes.</para>
+			</remarks>
+		</member>
+	</members>
+</doc>

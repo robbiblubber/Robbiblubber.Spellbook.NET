@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Documentation of the assemblies and namespaces of Robbiblubber.Spellbook.Controls (Windows Forms) for DocWelder.
+     Enter this file in the field "Documentation" of the code base. -->
+<doc>
+	<members>
+
+		<!-- assemblies -->
+
+		<member name="A:Robbiblubber.Spellbook.Controls.dll">
+			<summary>The Spellbook Controls Library: components, themed controls and utilities for Windows Forms user interfaces.</summary>
+			<remarks>
+				<para>Most components are added to a form in the designer and extend the controls that the application already uses.</para>
+				<para>The library targets .NET 10 on Windows. <c>Robbiblubber.Spellbook.Controls.Eto</c> is its counterpart for Eto.Forms.</para>
+			</remarks>
+		</member>
+
+
+		<!-- namespaces -->
+
+		<member name="N:Robbiblubber.Spellbook.Controls">
+			<summary>Contains themed controls and components for Windows Forms, for example auto completion, edit commands, recent files and persistent window layouts.</summary>
+			<remarks>
+				<para>The library for Eto.Forms uses the same namespace. Most types exist in both libraries with the same name.</para>
+				<list type="bullet">
+					<item><description><b>Input:</b> <see cref="T:Robbiblubber.Spellbook.Controls.AutoCompletionProvider"/>, <see cref="T:Robbiblubber.Spellbook.Controls.SignatureHelpProvider"/> and
+						<see cref="T:Robbiblubber.Spellbook.Controls.EditCommandProvider"/> extend the text boxes of an application.</description></item>
+					<item><description><b>Persistence:</b> <see cref="T:Robbiblubber.Spellbook.Controls.WindowLayoutProvider"/> and <see cref="T:Robbiblubber.Spellbook.Controls.RecentFileList"/>
+						remember window positions and files.</description></item>
+					<item><description><b>Controls:</b> <see cref="T:Robbiblubber.Spellbook.Controls.ThemedButton"/>, <see cref="T:Robbiblubber.Spellbook.Controls.ThemedTextBox"/>,
+						<see cref="T:Robbiblubber.Spellbook.Controls.ThemedComboBox"/> and others take their colors from the current theme.</description></item>
+					<item><description><b>Applications:</b> <see cref="T:Robbiblubber.Spellbook.Controls.MultiFormApplicationContext"/> runs applications with several windows,
+						<see cref="T:Robbiblubber.Spellbook.Controls.ExceptionHandler"/> handles and reports unhandled exceptions.</description></item>
+				</list>
+			</remarks>
+		</member>
+
+		<member name="N:Robbiblubber.Spellbook.Controls.Themes">
+			<summary>Contains the themes, their colors and the classes that apply, edit and store them.</summary>
+			<remarks>
+				<para><see cref="T:Robbiblubber.Spellbook.Controls.Themes.ThemeManager"/> applies a <see cref="T:Robbiblubber.Spellbook.Controls.Themes.Theme"/> to all windows of the
+				application. A <see cref="T:Robbiblubber.Spellbook.Controls.Themes.ThemeAdapter`1"/> colors controls that do not support themes themselves, and
+				<see cref="T:Robbiblubber.Spellbook.Controls.Themes.DdnThemeStore"/> stores the selected and the custom themes.</para>
+			</remarks>
+		</member>
+	</members>
+</doc>

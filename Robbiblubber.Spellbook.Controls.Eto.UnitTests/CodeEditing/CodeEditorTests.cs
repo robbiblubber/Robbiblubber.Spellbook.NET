@@ -308,4 +308,73 @@ public class CodeEditorTests
 			}
 		});
 	}
+
+
+	/// <summary>The search selects matches in both directions and continues at the other end of the text.</summary>
+	[Test]
+	public void FindsText()
+	{
+		_Run("one Two\ntwo twofold", m =>
+		{
+			CodeSearch search = new("two");
+
+			Assert.That(m.Find(search), Is.EqualTo(CodeSearchResult.FOUND));
+			Assert.That((m.SelectionStart, m.SelectionLength), Is.EqualTo((4, 3)));
+			Assert.That(m.Find(search), Is.EqualTo(CodeSearchResult.FOUND));
+			Assert.That(m.Find(search), Is.EqualTo(CodeSearchResult.FOUND));
+			Assert.That(m.SelectionStart, Is.EqualTo(12));
+			Assert.That(m.Find(search), Is.EqualTo(CodeSearchResult.WRAPPED));
+			Assert.That(m.SelectionStart, Is.EqualTo(4));
+			Assert.That(m.Find(search, true), Is.EqualTo(CodeSearchResult.WRAPPED));
+			Assert.That(m.SelectionStart, Is.EqualTo(12));
+			Assert.That(m.Find(search, true), Is.EqualTo(CodeSearchResult.FOUND));
+			Assert.That(m.SelectionStart, Is.EqualTo(8));
+
+			Assert.That(m.Find(new CodeSearch("TWO", true)), Is.EqualTo(CodeSearchResult.NOT_FOUND));
+			Assert.That(m.SelectionStart, Is.EqualTo(8));
+			Assert.That(m.Find(new CodeSearch("two", true, true)), Is.EqualTo(CodeSearchResult.WRAPPED));
+			Assert.That(m.SelectionStart, Is.EqualTo(8));
+			Assert.That(m.Find(new CodeSearch("^t", false, false, true), true), Is.EqualTo(CodeSearchResult.WRAPPED));
+			Assert.That(m.SelectionStart, Is.EqualTo(8));
+		});
+	}
+
+
+	/// <summary>Only a selected match is replaced; groups are available for regular expressions only.</summary>
+	[Test]
+	public void ReplacesMatches()
+	{
+		_Run("a1 b2 c3", m =>
+		{
+			CodeSearch search = new(@"([a-z])(\d)", isRegularExpression: true);
+
+			Assert.That(m.ReplaceSelection(search, "$2$1"), Is.False);
+			m.Find(search);
+			Assert.That(m.ReplaceSelection(search, "$2$1"), Is.True);
+			Assert.That(m.Text, Is.EqualTo("1a b2 c3"));
+
+			m.Select(0, 5);
+			Assert.That(m.ReplaceAll(search, "$2$1", true), Is.EqualTo(1));
+			Assert.That(m.Text, Is.EqualTo("1a 2b c3"));
+			Assert.That(m.ReplaceAll(new CodeSearch(" "), "$1"), Is.EqualTo(2));
+			Assert.That(m.Text, Is.EqualTo("1a$12b$1c3"));
+
+			m.Execute(EditCommand.UNDO);
+			Assert.That(m.Text, Is.EqualTo("1a 2b c3"));
+			Assert.That(m.ReplaceAll(new CodeSearch("x"), "y"), Is.Zero);
+		});
+	}
+
+
+	/// <summary>Empty matches are ignored and invalid regular expressions are rejected.</summary>
+	[Test]
+	public void IgnoresEmptyMatches()
+	{
+		_Run("ab", m =>
+		{
+			Assert.That(m.Find(new CodeSearch("x*", isRegularExpression: true)), Is.EqualTo(CodeSearchResult.NOT_FOUND));
+			Assert.Catch<ArgumentException>(() => _ = new CodeSearch("(", isRegularExpression: true));
+			Assert.Catch<ArgumentException>(() => _ = new CodeSearch(string.Empty));
+		});
+	}
 }

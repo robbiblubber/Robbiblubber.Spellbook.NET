@@ -48,7 +48,8 @@ internal sealed class _WpfPlatformServices: _PlatformServices
 
 	/// <summary>Creates a new instance of this class.</summary>
 	/// <remarks>Menu items get their content alignment when they are created. The default style of WPF binds the alignment to the
-	///          menu around the item, which writes binding errors when an item is created before it is added to a menu.</remarks>
+	///          menu around the item, which writes binding errors when an item is created before it is added to a menu. The size of an
+	///          item changes whenever it gets a new template, so this is where the compact layout is applied.</remarks>
 	public _WpfPlatformServices()
 	{
 		Eto.Style.Add<MenuItem>(null, m =>
@@ -57,6 +58,7 @@ internal sealed class _WpfPlatformServices: _PlatformServices
 
 			item.HorizontalContentAlignment = Wpf.HorizontalAlignment.Left;
 			item.VerticalContentAlignment = Wpf.VerticalAlignment.Center;
+			item.SizeChanged += _MenuItem_SizeChanged;
 		});
 	}
 
@@ -109,6 +111,15 @@ internal sealed class _WpfPlatformServices: _PlatformServices
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	// event handlers                                                                                                   //
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	/// <summary>Handles the SizeChanged event of a menu item.</summary>
+	/// <param name="sender">Sending object.</param>
+	/// <param name="e">Event arguments.</param>
+	private static void _MenuItem_SizeChanged(object sender, Wpf.SizeChangedEventArgs e)
+	{
+		if(sender is WpfControls.MenuItem item) { _WpfMenuLayout._Apply(item); }
+	}
+
 
 	/// <summary>Handles the DispatcherUnhandledException event of the WPF application.</summary>
 	/// <param name="sender">Sending object.</param>

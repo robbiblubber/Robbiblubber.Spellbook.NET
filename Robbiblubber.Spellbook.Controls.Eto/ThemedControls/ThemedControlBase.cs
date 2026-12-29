@@ -83,11 +83,12 @@ public abstract class ThemedControlBase<T>: Drawable, IThemedControl, _IDirectio
 	/// <summary>Gets the back color behind the control.</summary>
 	/// <returns>Returns the background color of the nearest parent that has a visible background color, otherwise the back color of
 	///          the effective theme.</returns>
+	/// <remarks>A control can be drawn once more after its form has been disposed, so disposed parents are left out.</remarks>
 	protected Color _GetParentBack()
 	{
 		for(Control? i = Parent; i is not null; i = i.Parent)
 		{
-			if(i.BackgroundColor.A > 0f) { return i.BackgroundColor; }
+			if(!i.IsDisposed && (i.BackgroundColor.A > 0f)) { return i.BackgroundColor; }
 		}
 		return Colors.EffectiveTheme[ThemeColor.BACK];
 	}

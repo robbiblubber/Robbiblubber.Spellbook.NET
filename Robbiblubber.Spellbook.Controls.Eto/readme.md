@@ -88,6 +88,8 @@ the user interface thread.
   - The editor implements `IEditable` and works with an
     `EditCommandProvider`; typing is undone word by word.
   - Ctrl with the mouse wheel, plus or minus zooms (`Zoom`), Ctrl+0 resets it.
+  - `Find`, `ReplaceSelection` and `ReplaceAll` work with a `CodeSearch`: text or
+    regular expression, optionally with case and whole words only.
   - `AutoCompletionProvider` and `SignatureHelpProvider` work with the editor as
     with a text box. Their windows follow the text and its zoom factor.
   - Screen readers are not supported yet.
