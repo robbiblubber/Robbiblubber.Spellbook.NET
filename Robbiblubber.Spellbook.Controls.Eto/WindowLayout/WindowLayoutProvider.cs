@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
+using Eto;
 using Eto.Drawing;
 using Eto.Forms;
 
@@ -49,6 +50,9 @@ public class WindowLayoutProvider: IDisposable
 
 	/// <summary>Minimum width of the visible part of the window strip.</summary>
 	private const int _MIN_VISIBLE_WIDTH = 100;
+
+	/// <summary>Number of times the size of a restored window is corrected.</summary>
+	private const int _SIZE_ATTEMPTS = 3;
 
 	/// <summary>Splitter mode: ratio.</summary>
 	private const int _SPLIT_RATIO = 0;
@@ -100,6 +104,9 @@ public class WindowLayoutProvider: IDisposable
 
 	/// <summary>Determines if the window bounds are checked again when the window is shown.</summary>
 	private bool _CheckOnShown = false;
+
+	/// <summary>Size the window has been restored to, <c>null</c> if it has not been restored.</summary>
+	private Size? _RestoredSize = null;
 
 	/// <summary>Disposed flag.</summary>
 	private bool _Disposed = false;
@@ -349,6 +356,33 @@ public class WindowLayoutProvider: IDisposable
 	}
 
 
+	/// <summary>Corrects the size of a visible window that differs from its restored size.</summary>
+	/// <param name="window">Window.</param>
+	/// <param name="size">Restored size.</param>
+	/// <remarks>If GTK draws the title bar and the border of a window itself, for example of a dialog, the size of the visible window
+	///          includes them, but the size that is set does not. Without correction, the window would grow each time. GTK resizes a
+	///          window later and treats the title bar differently before and after it is shown, so the result is checked again.</remarks>
+	private static void _CorrectSize(Window window, Size size)
+	{
+		Size requested = size;
+		int attempts = 0;
+		UITimer timer = new() { Interval = 0.05 };
+
+		timer.Elapsed += (m, n) =>
+		{
+			if(window.IsDisposed || (!window.Visible) || (window.WindowState != WindowState.Normal) || (window.Size == size) || (++attempts > _SIZE_ATTEMPTS))
+			{
+				timer.Stop();
+				timer.Dispose();
+				return;
+			}
+			requested += (size - window.Size);
+			window.Size = requested;
+		};
+		timer.Start();
+	}
+
+
 	/// <summary>Converts a window state to the saved value.</summary>
 	/// <param name="state">Window state.</param>
 	/// <returns>Returns the value of the Windows Forms library.</returns>
@@ -396,7 +430,11 @@ public class WindowLayoutProvider: IDisposable
 
 		bounds = _FitToScreen(new Rectangle(new Point(value[0], value[1]), size), areas);
 		window.Location = bounds.Location;
-		if(window.Resizable) { window.Size = bounds.Size; }
+		if(window.Resizable)
+		{
+			window.Size = bounds.Size;
+			_RestoredSize = bounds.Size;
+		}
 		_CheckOnShown = true;
 
 		if(((value[5] == _STATE_MAXIMIZED) && RestoreMaximized && window.Resizable) || ((value[5] == _STATE_MINIMIZED) && RestoreMinimized))
@@ -793,6 +831,8 @@ public class WindowLayoutProvider: IDisposable
 		if((!_CheckOnShown) || (sender is not Window window) || (window.WindowState != WindowState.Normal)) { return; }
 
 		_CheckOnShown = false;
+		if(Platform.Instance.IsGtk && (_RestoredSize is Size size)) { _CorrectSize(window, size); }
+		_RestoredSize = null;
 		Rectangle bounds = _FitToScreen(window.Bounds, _GetWorkingAreas());
 		if(bounds != window.Bounds) { window.Bounds = bounds; }
 	}
