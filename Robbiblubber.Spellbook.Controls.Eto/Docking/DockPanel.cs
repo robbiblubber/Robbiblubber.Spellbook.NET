@@ -81,6 +81,9 @@ public class DockPanel: Panel, IThemedControl
 	/// <summary>Floating windows.</summary>
 	private readonly List<_DockFloat> _Floats = new();
 
+	/// <summary>Places of closed panes that are shown there again, by the identifier of the pane.</summary>
+	private readonly Dictionary<string, _DockPlace> _Places = new();
+
 	/// <summary>Floating window that is being moved.</summary>
 	private _DockFloat? _MovedFloat = null;
 
@@ -382,9 +385,11 @@ public class DockPanel: Panel, IThemedControl
 
 	/// <summary>Takes over the positions of the splitters into the layout tree.</summary>
 	/// <remarks>Splitters that have not been laid out yet are left out, because their position is not valid. GTK reports a size of 1
-	///          for them.</remarks>
+	///          for them. The same applies to splitters whose positions are still waiting to be set.</remarks>
 	private void _SyncPositions()
 	{
+		if(_PositionTimer.Started) { return; }
+
 		foreach((Splitter Control, _DockSplit Node) i in _Splitters)
 		{
 			if(i.Control.Loaded && (i.Control.Width > 1) && (i.Control.Height > 1)) { i.Node._Position = i.Control.RelativePosition; }
@@ -1011,6 +1016,65 @@ public class DockPanel: Panel, IThemedControl
 	}
 
 
+	/// <summary>Returns the place where an item is shown.</summary>
+	/// <param name="item">Item.</param>
+	/// <returns>Returns the place, NULL if the item is not shown.</returns>
+	private static _DockPlace? _GetPlace(_DockItem item)
+	{
+		if(item._Group is not _DockGroup group) { return null; }
+		if(group._Float is _DockFloat floating) { return new _DockPlace(DockArea.FLOAT) { _Bounds = floating._GetBounds() }; }
+
+		Size size = (group._View?.Size ?? Size.Empty);
+		int extent = (group._AutoHide ? group._HiddenSize : (((group._Area == DockArea.LEFT) || (group._Area == DockArea.RIGHT)) ? size.Width : size.Height));
+		return new _DockPlace(group._Area) { _Size = ((extent > 1) ? extent : _GetSize(item)), _AutoHide = group._AutoHide };
+	}
+
+
+	/// <summary>Shows an item at a place.</summary>
+	/// <param name="item">Item.</param>
+	/// <param name="place">Place.</param>
+	private void _ShowAt(_DockItem item, _DockPlace place)
+	{
+		if((place._Area == DockArea.FLOAT) && (place._Bounds.Width > 0) && (place._Bounds.Height > 0))
+		{
+			Rectangle bounds = WindowLayoutProvider._FitToScreen(place._Bounds, WindowLayoutProvider._GetWorkingAreas());
+
+			item._LastSize = bounds.Size;
+			_Float(item, bounds.Location);
+			return;
+		}
+		if((place._Area == DockArea.FLOAT) || (place._Area == DockArea.DOCUMENT) || (!place._AutoHide && _GetGroups(_Root).Any(m => m._Area == place._Area)))
+		{
+			_ShowIn(item, place._Area);
+			return;
+		}
+
+		_RemoveFromGroup(item);
+		if(place._AutoHide)
+		{
+			_DockGroup? hidden = _AutoHidden.FirstOrDefault(m => m._Area == place._Area);
+
+			if(hidden is null)
+			{
+				hidden = new _DockGroup(place._Area) { _AutoHide = true, _HiddenSize = place._Size };
+				_AutoHidden.Add(hidden);
+			}
+			_AddToGroup(item, hidden);
+		}
+		else
+		{
+			_DockGroup group = new(place._Area);
+
+			_AddToGroup(item, group);
+			_InsertAtEdge(group, place._Area, place._Size);
+		}
+
+		_Rebuild();
+		_UpdateStrips();
+		if(Loaded || !place._AutoHide) { _Select(item); }
+	}
+
+
 	/// <summary>Removes an item from the dock panel.</summary>
 	/// <param name="item">Item.</param>
 	/// <param name="dispose">Determines if the form is disposed even if it is hidden on close.</param>
@@ -1018,6 +1082,7 @@ public class DockPanel: Panel, IThemedControl
 	{
 		_DockGroup? group = item._Group;
 
+		if(item._Settings.KeepPlace && (_GetPlace(item) is _DockPlace place)) { _Places[item._Id] = place; }
 		_RemoveFromGroup(item);
 		if(item._Content.Parent is not null) { item._Content.Detach(); }
 
@@ -1044,25 +1109,89 @@ public class DockPanel: Panel, IThemedControl
 	/// <summary>Writes a node of the layout tree.</summary>
 	/// <param name="node">Node.</param>
 	/// <param name="target">Target element.</param>
-	private static void _WriteNode(_DockNode node, DdnElement target)
+	/// <param name="getId">Function that returns the identifier of a form, NULL to leave the form out.</param>
+	private static void _WriteNode(_DockNode node, DdnElement target, Func<_DockItem, string?> getId)
 	{
+		List<string> ids = new();
+		int selected = -1;
+
 		if(node is _DockSplit split)
 		{
 			target["type"] = "split";
 			target["orientation"] = (int) split._Orientation;
 			target["fixed"] = split._Fixed;
 			target["position"] = split._Position;
-			_WriteNode(split._First, target["first"]);
-			_WriteNode(split._Second, target["second"]);
+			_WriteNode(split._First, target["first"], getId);
+			_WriteNode(split._Second, target["second"], getId);
 			return;
 		}
 
 		_DockGroup group = (_DockGroup) node;
+		foreach(_DockItem i in group._Items)
+		{
+			if(getId(i) is not string id) { continue; }
+
+			if(group._Selected == i) { selected = ids.Count; }
+			ids.Add(id);
+		}
+
 		target["type"] = "group";
 		target["area"] = (int) group._Area;
-		target["selected"] = ((group._Selected is null) ? -1 : group._Items.IndexOf(group._Selected));
-		target["items/length"] = group._Items.Count;
-		for(int i = 0; i < group._Items.Count; i++) { target["items/[" + i.ToString() + "]"] = group._Items[i]._Id; }
+		target["selected"] = selected;
+		target["items/length"] = ids.Count;
+		for(int i = 0; i < ids.Count; i++) { target["items/[" + i.ToString() + "]"] = ids[i]; }
+	}
+
+
+	/// <summary>Saves the layout.</summary>
+	/// <param name="target">Element that receives the layout.</param>
+	/// <param name="getId">Function that returns the identifier of an item, NULL to leave the item out.</param>
+	private void _SaveLayout(DdnElement target, Func<_DockItem, string?> getId)
+	{
+		List<KeyValuePair<string, _DockPlace>> places;
+
+		ArgumentNullException.ThrowIfNull(target);
+
+		_SyncPositions();
+		target.Remove("root");
+		target.Remove("places");
+		target.Remove("floating");
+		target.Remove("autohide");
+		_WriteNode(_Root, target["root"], getId);
+
+		target["autohide/length"] = _AutoHidden.Count;
+		for(int i = 0; i < _AutoHidden.Count; i++)
+		{
+			DdnElement elm = target["autohide/[" + i.ToString() + "]"];
+			elm["size"] = _AutoHidden[i]._HiddenSize;
+			_WriteNode(_AutoHidden[i], elm["group"], getId);
+		}
+
+		target["floating/length"] = _Floats.Count;
+		for(int i = 0; i < _Floats.Count; i++)
+		{
+			DdnElement elm = target["floating/[" + i.ToString() + "]"];
+			Rectangle bounds = _Floats[i]._GetBounds();
+
+			elm["x"] = bounds.X;
+			elm["y"] = bounds.Y;
+			elm["width"] = bounds.Width;
+			elm["height"] = bounds.Height;
+			_WriteNode(_Floats[i]._Group, elm["group"], getId);
+		}
+
+		/* places of panes that are shown are out of date */
+		places = _Places.Where(m => !_Items.Any(n => (n._Id == m.Key) && (n._Group is not null))).OrderBy(m => m.Key, StringComparer.Ordinal).ToList();
+		if(places.Count == 0) { return; }
+
+		target["places/length"] = places.Count;
+		for(int i = 0; i < places.Count; i++)
+		{
+			DdnElement elm = target["places/[" + i.ToString() + "]"];
+
+			elm["id"] = places[i].Key;
+			places[i].Value._Write(elm);
+		}
 	}
 
 
@@ -1083,7 +1212,8 @@ public class DockPanel: Panel, IThemedControl
 
 		_DockGroup group = new((DockArea) (int) source["area"]);
 		int length = source["items/length"];
-		int selected = source["selected"];
+		int index = source["selected"];
+		_DockItem? selected = null;
 
 		for(int i = 0; i < length; i++)
 		{
@@ -1091,9 +1221,9 @@ public class DockPanel: Panel, IThemedControl
 			if(item is null) { continue; }
 
 			_AddToGroup(item, group);
-			if(i == selected) { group._Selected = item; }
+			if(i == index) { selected = item; }
 		}
-		if((group._Selected is null) && (group._Items.Count > 0)) { group._Selected = group._Items[0]; }
+		group._Selected = (selected ?? group._Items.FirstOrDefault());
 
 		return (((group._Items.Count > 0) || group._IsDocument) ? group : null);
 	}
@@ -1195,6 +1325,54 @@ public class DockPanel: Panel, IThemedControl
 	}
 
 
+	/// <summary>Closes the items of a group that the user can close.</summary>
+	/// <param name="items">Items to close.</param>
+	/// <param name="selected">Item that is selected first, so that it stays selected; NULL to keep the selection as long as possible.</param>
+	/// <returns>Returns TRUE if all items have been closed, FALSE if the application has canceled closing one of them; the remaining
+	///          items stay open in this case.</returns>
+	internal bool _CloseItems(IEnumerable<_DockItem> items, _DockItem? selected)
+	{
+		List<_DockItem> closing = items.Where(m => m._Settings.Closeable).OrderBy(m => (m._Group?._Selected == m)).ToList();
+
+		if(closing.Count == 0) { return true; }
+		if((selected is not null) && closing.Any(m => m._Group?._Selected == m)) { _Select(selected); }
+
+		foreach(_DockItem i in closing)
+		{
+			/* the application may have closed other panes together with one of them */
+			if((i._Group is not null) && !_CloseItem(i)) { return false; }
+		}
+		return true;
+	}
+
+
+	/// <summary>Closes all items of the group of an item that the user can close.</summary>
+	/// <param name="item">Item.</param>
+	/// <returns>Returns TRUE if all of them have been closed, FALSE if the application has canceled it.</returns>
+	internal bool _CloseAll(_DockItem item)
+	{
+		return _CloseItems(item._Group?._Items ?? Enumerable.Empty<_DockItem>(), null);
+	}
+
+
+	/// <summary>Closes all other items of the group of an item that the user can close.</summary>
+	/// <param name="item">Item.</param>
+	/// <returns>Returns TRUE if all of them have been closed, FALSE if the application has canceled it.</returns>
+	internal bool _CloseOthers(_DockItem item)
+	{
+		return _CloseItems(item._Group?._Items.Where(m => m != item) ?? Enumerable.Empty<_DockItem>(), item);
+	}
+
+
+	/// <summary>Closes the items after an item in its group that the user can close.</summary>
+	/// <param name="item">Item.</param>
+	/// <returns>Returns TRUE if all of them have been closed, FALSE if the application has canceled it.</returns>
+	internal bool _CloseRight(_DockItem item)
+	{
+		return _CloseItems(item._Group?._Items.SkipWhile(m => m != item).Skip(1) ?? Enumerable.Empty<_DockItem>(), item);
+	}
+
+
 	/// <summary>Clicks a pane button.</summary>
 	/// <param name="item">Item.</param>
 	/// <param name="button">Button.</param>
@@ -1246,11 +1424,36 @@ public class DockPanel: Panel, IThemedControl
 		floating._Window.Closing += _FloatWindow_Closing;
 		floating._Window.LocationChanged += _FloatWindow_LocationChanged;
 		floating._Sync();
-		floating._Window.Show();
+		if(Loaded) { _ShowFloat(floating); }
 		_Placing = false;
 
-		if(ThemeManager._IsThemed(this, out Theme? theme)) { ThemeManager.Apply(floating._Window, theme); }
 		_Select(item);
+	}
+
+
+	/// <summary>Shows a floating window.</summary>
+	/// <param name="floating">Floating window.</param>
+	/// <remarks>Floating windows of a layout that is loaded before the window of the dock panel is shown are shown afterwards, because they
+	///          need it as owner; otherwise they would disappear behind it.</remarks>
+	private void _ShowFloat(_DockFloat floating)
+	{
+		bool placing = _Placing;
+
+		_Placing = true;
+		floating._Window.Owner ??= ParentWindow;
+		floating._Window.Show();
+		floating._Shown = true;
+		_Placing = placing;
+
+		if(ThemeManager._IsThemed(this, out Theme? theme)) { ThemeManager.Apply(floating._Window, theme); }
+	}
+
+
+	/// <summary>Shows the floating windows that have been created before the dock panel has been loaded.</summary>
+	private void _ShowFloats()
+	{
+		if(IsDisposed || !Loaded) { return; }
+		foreach(_DockFloat i in _Floats.Where(m => !m._Shown).ToList()) { _ShowFloat(i); }
 	}
 
 
@@ -1489,7 +1692,8 @@ public class DockPanel: Panel, IThemedControl
 
 	/// <summary>Shows a form in the area that its <see cref="DockableAttribute"/> defines, or in the document area.</summary>
 	/// <param name="form">Form.</param>
-	/// <remarks>A form that is already shown is activated.</remarks>
+	/// <remarks>A form that is already shown is activated. A form with <see cref="DockableAttribute.KeepPlace"/> is shown where it has
+	///          been closed.</remarks>
 	/// <exception cref="ArgumentNullException">Thrown when the form is NULL.</exception>
 	public void Show(Form form)
 	{
@@ -1503,7 +1707,11 @@ public class DockPanel: Panel, IThemedControl
 		}
 
 		item ??= _GetOrCreateItem(form);
-		if(item._Settings.AutoHide && item._Settings.AutoHidable && (item._Settings.Area is DockArea.LEFT or DockArea.RIGHT or DockArea.TOP or DockArea.BOTTOM))
+		if(item._Settings.KeepPlace && _Places.TryGetValue(item._Id, out _DockPlace? place) && item._Allows(place._Area))
+		{
+			_ShowAt(item, place);
+		}
+		else if(item._Settings.AutoHide && item._Settings.AutoHidable && (item._Settings.Area is DockArea.LEFT or DockArea.RIGHT or DockArea.TOP or DockArea.BOTTOM))
 		{
 			_ShowHidden(item, item._Settings.Area);
 		}
@@ -1548,6 +1756,45 @@ public class DockPanel: Panel, IThemedControl
 
 		_DockItem? item = _GetItem(form);
 		return ((item is null) || _CloseItem(item));
+	}
+
+
+	/// <summary>Closes all forms in the tab group of a form.</summary>
+	/// <param name="form">Form.</param>
+	/// <returns>Returns TRUE if the forms have been closed, FALSE if the application has canceled closing one of them. The remaining
+	///          forms stay open in this case.</returns>
+	/// <remarks>Forms that the user cannot close (see <see cref="DockableAttribute.Closeable"/>) stay open.</remarks>
+	/// <exception cref="ArgumentNullException">Thrown when the form is NULL.</exception>
+	public bool CloseAll(Form form)
+	{
+		ArgumentNullException.ThrowIfNull(form);
+		return ((_GetItem(form) is not _DockItem item) || _CloseAll(item));
+	}
+
+
+	/// <summary>Closes all forms in the tab group of a form except the form itself.</summary>
+	/// <param name="form">Form.</param>
+	/// <returns>Returns TRUE if the forms have been closed, FALSE if the application has canceled closing one of them. The remaining
+	///          forms stay open in this case.</returns>
+	/// <remarks>Forms that the user cannot close (see <see cref="DockableAttribute.Closeable"/>) stay open.</remarks>
+	/// <exception cref="ArgumentNullException">Thrown when the form is NULL.</exception>
+	public bool CloseOthers(Form form)
+	{
+		ArgumentNullException.ThrowIfNull(form);
+		return ((_GetItem(form) is not _DockItem item) || _CloseOthers(item));
+	}
+
+
+	/// <summary>Closes the forms whose tabs follow the tab of a form.</summary>
+	/// <param name="form">Form.</param>
+	/// <returns>Returns TRUE if the forms have been closed, FALSE if the application has canceled closing one of them. The remaining
+	///          forms stay open in this case.</returns>
+	/// <remarks>Forms that the user cannot close (see <see cref="DockableAttribute.Closeable"/>) stay open.</remarks>
+	/// <exception cref="ArgumentNullException">Thrown when the form is NULL.</exception>
+	public bool CloseRight(Form form)
+	{
+		ArgumentNullException.ThrowIfNull(form);
+		return ((_GetItem(form) is not _DockItem item) || _CloseRight(item));
 	}
 
 
@@ -1696,33 +1943,21 @@ public class DockPanel: Panel, IThemedControl
 	/// <exception cref="ArgumentNullException">Thrown when the target is NULL.</exception>
 	public void SaveLayout(DdnElement target)
 	{
-		ArgumentNullException.ThrowIfNull(target);
+		_SaveLayout(target, m => m._Id);
+	}
 
-		target.Remove("root");
-		target.Remove("floating");
-		target.Remove("autohide");
-		_WriteNode(_Root, target["root"]);
 
-		target["autohide/length"] = _AutoHidden.Count;
-		for(int i = 0; i < _AutoHidden.Count; i++)
-		{
-			DdnElement elm = target["autohide/[" + i.ToString() + "]"];
-			elm["size"] = _AutoHidden[i]._HiddenSize;
-			_WriteNode(_AutoHidden[i], elm["group"]);
-		}
-
-		target["floating/length"] = _Floats.Count;
-		for(int i = 0; i < _Floats.Count; i++)
-		{
-			DdnElement elm = target["floating/[" + i.ToString() + "]"];
-			Rectangle bounds = _Floats[i]._Window.Bounds;
-
-			elm["x"] = bounds.X;
-			elm["y"] = bounds.Y;
-			elm["width"] = bounds.Width;
-			elm["height"] = bounds.Height;
-			_WriteNode(_Floats[i]._Group, elm["group"]);
-		}
+	/// <summary>Saves the layout with identifiers that the application defines.</summary>
+	/// <param name="target">Element that receives the layout.</param>
+	/// <param name="getId">Function that returns the identifier of a form, NULL to leave the form out.</param>
+	/// <remarks>This way, an application can restore several forms of the same type, for example the open documents with their file
+	///          names, or save the arrangement of its tool panes without the documents.
+	///          <see cref="LoadLayout(DdnElement, Func{string, Form?})"/> passes the identifiers to its function.</remarks>
+	/// <exception cref="ArgumentNullException">Thrown when the target or the function is NULL.</exception>
+	public void SaveLayout(DdnElement target, Func<Form, string?> getId)
+	{
+		ArgumentNullException.ThrowIfNull(getId);
+		_SaveLayout(target, m => getId(m._Form));
 	}
 
 
@@ -1730,7 +1965,9 @@ public class DockPanel: Panel, IThemedControl
 	/// <param name="source">Element that contains the layout.</param>
 	/// <param name="resolve">Function that returns the form for an identifier, NULL to leave the identifier out. Forms that are
 	///                       already shown in the dock panel are reused.</param>
-	/// <remarks>Forms that are shown in the dock panel and do not appear in the layout are shown in their default areas.</remarks>
+	/// <remarks>Forms that are shown in the dock panel and do not appear in the layout are shown in their default areas. Floating
+	///          windows whose position is no longer visible, for example because a monitor has been disconnected, are moved onto the
+	///          nearest screen.</remarks>
 	/// <exception cref="ArgumentNullException">Thrown when the source or the function is NULL.</exception>
 	public void LoadLayout(DdnElement source, Func<string, Form?> resolve)
 	{
@@ -1749,6 +1986,14 @@ public class DockPanel: Panel, IThemedControl
 		foreach(_DockGroup i in _AutoHidden) { i._AutoHide = false; }
 		_AutoHidden.Clear();
 
+		_Places.Clear();
+		int places = source["places/length"];
+		for(int i = 0; i < places; i++)
+		{
+			DdnElement elm = source["places/[" + i.ToString() + "]"];
+			if(_DockPlace._Read(elm) is _DockPlace place) { _Places[elm["id"]] = place; }
+		}
+
 		_Root = (_ReadNode(source["root"], resolve) ?? new _DockGroup(DockArea.DOCUMENT));
 		_Root._Parent = null;
 		if(!_GetGroups(_Root).Any(m => m._IsDocument)) { _InsertAtEdge(new _DockGroup(DockArea.DOCUMENT), DockArea.RIGHT, -1); }
@@ -1765,8 +2010,9 @@ public class DockPanel: Panel, IThemedControl
 			_DockItem? selected = group._Selected;
 			foreach(_DockItem j in items) { j._Group = null; }
 
-			items[0]._LastSize = new Size(elm["width"], elm["height"]);
-			_Float(items[0], new PointF(elm["x"], elm["y"]));
+			Rectangle bounds = WindowLayoutProvider._FitToScreen(new Rectangle(elm["x"], elm["y"], elm["width"], elm["height"]), WindowLayoutProvider._GetWorkingAreas());
+			items[0]._LastSize = bounds.Size;
+			_Float(items[0], bounds.Location);
 			for(int k = 1; k < items.Count; k++) { _AddToGroup(items[k], items[0]._Group!); }
 
 			if(selected is not null) { items[0]._Group!._Selected = selected; }
@@ -2071,6 +2317,7 @@ public class DockPanel: Panel, IThemedControl
 	protected override void OnLoadComplete(EventArgs e)
 	{
 		base.OnLoadComplete(e);
+		if(_Floats.Any(m => !m._Shown)) { Application.Instance.AsyncInvoke(_ShowFloats); }
 		if(_Splitters.Count == 0) { return; }
 
 		_PositionTicks = 0;

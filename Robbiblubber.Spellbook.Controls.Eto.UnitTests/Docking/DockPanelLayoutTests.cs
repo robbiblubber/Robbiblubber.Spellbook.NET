@@ -69,6 +69,20 @@ public class DockPanelLayoutTests
 
 
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	// private static methods                                                                                           //
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	/// <summary>Gets a control and all controls in it, including the internal ones.</summary>
+	/// <param name="control">Control.</param>
+	/// <returns>Returns the controls.</returns>
+	private static IEnumerable<Control> _GetControls(Control control)
+	{
+		return ((control is Container container) ? container.VisualControls.SelectMany(m => _GetControls(m)).Prepend(control) : new Control[] { control });
+	}
+
+
+
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	// test methods                                                                                                     //
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -209,6 +223,91 @@ public class DockPanelLayoutTests
 			Assert.Throws<ArgumentNullException>(() => dock.SaveLayout(null!));
 			Assert.Throws<ArgumentNullException>(() => dock.LoadLayout(null!, m => null));
 			Assert.Throws<ArgumentNullException>(() => dock.LoadLayout(Ddn.Create(), null!));
+		});
+	}
+
+
+	/// <summary>An application can give each form an identifier of its own and leave forms out.</summary>
+	[Test]
+	public void SavesIdentifiersOfTheApplication()
+	{
+		TestPlatform.Run(() =>
+		{
+			using DockPanel dock = new();
+			using DockPanel other = new();
+			List<_Document> documents = Enumerable.Range(0, 4).Select(m => new _Document() { Title = "file" + m }).ToList();
+			DdnElement saved = Ddn.Create();
+			List<string> ids = new();
+
+			dock.Show(new _Explorer());
+			foreach(_Document i in documents) { dock.Show(i); }
+			dock.Activate(documents[2]);
+			dock.SaveLayout(saved, m => ((m is not _Document) ? null : ((m == documents[1]) ? null : ("doc:" + m.Title))));
+
+			other.LoadLayout(Ddn.Create(saved.ToString()), m =>
+			{
+				ids.Add(m);
+				return new _Document() { Title = m };
+			});
+
+			Assert.That(ids, Is.EqualTo(new string[] { "doc:file0", "doc:file2", "doc:file3" }));
+			Assert.That(other.Documents.Select(m => m.Title), Is.EqualTo(ids));
+			DdnElement again = Ddn.Create();
+			other.SaveLayout(again, m => m.Title);
+			Assert.That((int) again["root/selected"], Is.EqualTo(1));
+		});
+	}
+
+
+	/// <summary>A layout contains the current positions of the splitters, also if nothing else has changed.</summary>
+	[Test]
+	public void SavesSplitterPositions()
+	{
+		TestPlatform.Run(() =>
+		{
+			using DockPanel dock = new();
+			using Form window = new() { Content = dock, ClientSize = new Size(800, 600), ShowActivated = false };
+			Splitter splitter;
+			string saved;
+
+			dock.Show(new _Explorer());
+			window.Show();
+			for(int i = 0; i < 20; i++)
+			{
+				Application.Instance.RunIteration();
+				Thread.Sleep(20);
+			}
+
+			splitter = _GetControls(dock).OfType<Splitter>().First();
+			splitter.Position = 333;
+			for(int i = 0; i < 5; i++)												// WPF reports the new position after the layout
+			{
+				Application.Instance.RunIteration();
+				Thread.Sleep(20);
+			}
+			saved = dock.SaveLayout().ToString();
+			window.Content = null;
+
+			Assert.That(saved, Does.Contain("position = 333;"));
+		});
+	}
+
+
+	/// <summary>A floating window is moved onto a screen if its saved position is not visible.</summary>
+	[Test]
+	public void MovesFloatingWindowsOntoScreen()
+	{
+		TestPlatform.Run(() =>
+		{
+			using DockPanel dock = new();
+			_Explorer explorer = new();
+			DdnElement layout = Ddn.Create("root { type = group; area = 0; selected = -1; items { length = 0; } } floating { length = 1; [0] { x = 20000; y = 20000; width = 300; height = 200; " +
+										   "group { type = group; area = 5; selected = 0; items { length = 1; [0] = explorer; } } } }");
+
+			dock.LoadLayout(layout, m => explorer);
+			Assert.That((int) dock.SaveLayout()["floating/[0]/x"], Is.LessThan(20000));
+			Assert.That((int) dock.SaveLayout()["floating/[0]/width"], Is.EqualTo(300));
+			dock.Close(explorer);
 		});
 	}
 }

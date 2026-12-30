@@ -11,7 +11,7 @@
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
     <RootNamespace>Robbiblubber.Spellbook.Controls</RootNamespace>
     <Title>robbiblubber.org Spellbook Controls Library for Eto.Forms: macOS platform support</Title>
-    <Version>3.3.0</Version>
+    <Version>3.3.3</Version>
     <Authors>Alexander Lang</Authors>
     <Description>Adapts the macOS controls of Eto.Forms applications that use the robbiblubber.org Spellbook Controls Library for Eto.Forms.</Description>
     <Copyright>© 2026 robbiblubber.org</Copyright>

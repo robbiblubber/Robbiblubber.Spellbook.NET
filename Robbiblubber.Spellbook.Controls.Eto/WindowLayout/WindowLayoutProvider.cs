@@ -174,6 +174,18 @@ public class WindowLayoutProvider: IDisposable
 	}
 
 
+	/// <summary>Gets the working areas of the screens.</summary>
+	/// <returns>Returns the working areas.</returns>
+	internal static Rectangle[] _GetWorkingAreas()
+	{
+		try
+		{
+			return Screen.Screens.Select(m => Rectangle.Round(m.WorkingArea)).ToArray();
+		}
+		catch(Exception) { return Array.Empty<Rectangle>(); }
+	}
+
+
 	/// <summary>Returns if an array is a permutation of the numbers 0 to n - 1.</summary>
 	/// <param name="values">Values.</param>
 	/// <returns>Returns <c>true</c> if the values are a permutation, otherwise returns <c>false</c>.</returns>
@@ -207,18 +219,6 @@ public class WindowLayoutProvider: IDisposable
 		long dy = (a.Y + (a.Height / 2)) - (b.Y + (b.Height / 2));
 
 		return ((dx * dx) + (dy * dy));
-	}
-
-
-	/// <summary>Gets the working areas of the screens.</summary>
-	/// <returns>Returns the working areas.</returns>
-	private static Rectangle[] _GetWorkingAreas()
-	{
-		try
-		{
-			return Screen.Screens.Select(m => Rectangle.Round(m.WorkingArea)).ToArray();
-		}
-		catch(Exception) { return Array.Empty<Rectangle>(); }
 	}
 
 

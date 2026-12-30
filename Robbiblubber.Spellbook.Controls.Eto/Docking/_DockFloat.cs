@@ -60,6 +60,13 @@ internal sealed class _DockFloat
 	} = null;
 
 
+	/// <summary>Gets or sets if the window has been shown.</summary>
+	internal bool _Shown
+	{
+		get; set;
+	} = false;
+
+
 	/// <summary>Gets or sets if the window is being closed.</summary>
 	internal bool _Closing
 	{
@@ -71,6 +78,14 @@ internal sealed class _DockFloat
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	// internal methods                                                                                                 //
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+	/// <summary>Gets the bounds of the window, for a window that is not minimized or maximized.</summary>
+	/// <returns>Returns the bounds in screen coordinates.</returns>
+	internal Rectangle _GetBounds()
+	{
+		return ((_Window.WindowState == Eto.Forms.WindowState.Normal) ? _Window.Bounds : _Window.RestoreBounds);
+	}
 
 
 	/// <summary>Updates the window for the selected pane.</summary>

@@ -331,6 +331,25 @@ When tabs do not fit, tool pane tabs shrink and shorten their titles with an
 ellipsis (the full title is the tooltip), and document tabs scroll so the
 selected one stays visible; a list button at the right shows all tabs.
 
+The context menu of a tab docks, floats and closes it. It also closes all tabs
+of the group, the others or those to the right, as `CloseAll`, `CloseOthers`
+and `CloseRight` do in code; tabs that are not `Closeable` stay open, and it
+stops when `ContentClosing` is canceled. A click with the middle mouse button
+closes a tab. The texts are in `DockPanelTexts`, with the symbols
+`spellbook:docking.` for a localization.
+
+A pane with `KeepPlace` is shown again where it has been closed. Several forms
+of the same type, such as documents, are saved with identifiers of their own,
+and forms without identifier are left out:
+
+```csharp
+[Dockable(DockArea.BOTTOM, HideOnClose = true, KeepPlace = true)]
+public class MessagesPane: Form { }
+
+dock.SaveLayout(layout, m => ((m is EditorForm editor) ? "file:" + editor.FileName : null));
+dock.LoadLayout(layout, m => new EditorForm(m[5..]));
+```
+
 Dock panels are isolated by default: panes stay in their own panel and its
 floating windows. Panels that share a `DockSpace` accept each other's panes. A
 scope per panel or pane (`Scope`, `SetScope`) keeps related panes together,

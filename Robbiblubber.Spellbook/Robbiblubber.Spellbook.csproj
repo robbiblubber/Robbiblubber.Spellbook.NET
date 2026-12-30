@@ -9,7 +9,7 @@
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
     <Title>robbiblubber.org Spellbook Core Library</Title>
-    <Version>3.3.0</Version>
+    <Version>3.3.3</Version>
     <Authors>Alexander Lang</Authors>
     <Company>robbiblubber.org</Company>
     <Product>robbiblubber.org Spellbook Libraries</Product>

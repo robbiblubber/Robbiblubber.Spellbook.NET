@@ -97,6 +97,9 @@ internal sealed class _DockTabStrip: Drawable, _IAccessibleControl
 	/// <summary>Determines if the close button of the pressed tab has been pressed.</summary>
 	private bool _PressedClose = false;
 
+	/// <summary>Determines if the tab has been pressed with the middle mouse button, which closes it.</summary>
+	private bool _PressedMiddle = false;
+
 	/// <summary>Position where the mouse button has been pressed.</summary>
 	private PointF _PressedAt;
 
@@ -214,7 +217,7 @@ internal sealed class _DockTabStrip: Drawable, _IAccessibleControl
 			float right = Width - 4f;
 			if(_Group._AutoHide || _Group._CanAutoHide)
 			{
-				_PinButton.ToolTip = (_Group._AutoHide ? "Dock" : "Auto Hide");
+				_PinButton.ToolTip = (_Group._AutoHide ? DockPanelTexts.Dock : DockPanelTexts.AutoHide);
 				right -= _BUTTON_SIZE;
 				_Buttons.Add((_PinButton, new RectangleF(right, (Height - _BUTTON_SIZE) / 2f, _BUTTON_SIZE, _BUTTON_SIZE)));
 				right -= _BUTTON_GAP;
@@ -366,6 +369,26 @@ internal sealed class _DockTabStrip: Drawable, _IAccessibleControl
 	}
 
 
+	/// <summary>Adds the entries that close tabs to a context menu.</summary>
+	/// <param name="menu">Menu.</param>
+	/// <param name="item">Item.</param>
+	private void _AddCloseEntries(ContextMenu menu, _DockItem item)
+	{
+		List<_DockItem> items = _Group._Items;
+		bool several = (_Group._IsDocument || (items.Count > 1));
+
+		if(!item._Settings.Closeable && !(several && items.Any(m => m._Settings.Closeable))) { return; }
+
+		menu.Items.Add(new SeparatorMenuItem());
+		if(item._Settings.Closeable) { menu.Items.Add(new ButtonMenuItem((m, n) => _Dock._CloseItem(item)) { Text = DockPanelTexts.Close }); }
+		if(!several) { return; }
+
+		menu.Items.Add(new ButtonMenuItem((m, n) => _Dock._CloseAll(item)) { Text = DockPanelTexts.CloseAll });
+		menu.Items.Add(new ButtonMenuItem((m, n) => _Dock._CloseOthers(item)) { Text = DockPanelTexts.CloseOthers, Enabled = items.Any(m => (m != item) && m._Settings.Closeable) });
+		menu.Items.Add(new ButtonMenuItem((m, n) => _Dock._CloseRight(item)) { Text = DockPanelTexts.CloseRight, Enabled = items.Skip(items.IndexOf(item) + 1).Any(m => m._Settings.Closeable) });
+	}
+
+
 	/// <summary>Shows the context menu of a tab.</summary>
 	/// <param name="item">Item.</param>
 	/// <param name="location">Position.</param>
@@ -375,30 +398,26 @@ internal sealed class _DockTabStrip: Drawable, _IAccessibleControl
 
 		if(item._Floating)
 		{
-			menu.Items.Add(new ButtonMenuItem((m, n) => _Dock._Dock(item)) { Text = "Dock" });
-			if(item._Allows(DockArea.FLOAT) && (_Group._Items.Count > 1)) { menu.Items.Add(new ButtonMenuItem((m, n) => _Dock._Float(item, null)) { Text = "Float" }); }
+			menu.Items.Add(new ButtonMenuItem((m, n) => _Dock._Dock(item)) { Text = DockPanelTexts.Dock });
+			if(item._Allows(DockArea.FLOAT) && (_Group._Items.Count > 1)) { menu.Items.Add(new ButtonMenuItem((m, n) => _Dock._Float(item, null)) { Text = DockPanelTexts.Float }); }
 			menu.Items.Add(new SeparatorMenuItem());
 		}
 		else if(item._Allows(DockArea.FLOAT))
 		{
-			menu.Items.Add(new ButtonMenuItem((m, n) => _Dock._Float(item, null)) { Text = "Float" });
+			menu.Items.Add(new ButtonMenuItem((m, n) => _Dock._Float(item, null)) { Text = DockPanelTexts.Float });
 			menu.Items.Add(new SeparatorMenuItem());
 		}
-		_AddDockEntry(menu, item, DockArea.LEFT, "Dock Left");
-		_AddDockEntry(menu, item, DockArea.RIGHT, "Dock Right");
-		_AddDockEntry(menu, item, DockArea.TOP, "Dock Top");
-		_AddDockEntry(menu, item, DockArea.BOTTOM, "Dock Bottom");
-		_AddDockEntry(menu, item, DockArea.DOCUMENT, "Dock as Document");
+		_AddDockEntry(menu, item, DockArea.LEFT, DockPanelTexts.DockLeft);
+		_AddDockEntry(menu, item, DockArea.RIGHT, DockPanelTexts.DockRight);
+		_AddDockEntry(menu, item, DockArea.TOP, DockPanelTexts.DockTop);
+		_AddDockEntry(menu, item, DockArea.BOTTOM, DockPanelTexts.DockBottom);
+		_AddDockEntry(menu, item, DockArea.DOCUMENT, DockPanelTexts.DockDocument);
 		if(_Group._AutoHide || _Group._CanAutoHide)
 		{
 			menu.Items.Add(new SeparatorMenuItem());
-			menu.Items.Add(new ButtonMenuItem((m, n) => _Dock._ToggleAutoHide(_Group)) { Text = (_Group._AutoHide ? "Dock" : "Auto Hide") });
+			menu.Items.Add(new ButtonMenuItem((m, n) => _Dock._ToggleAutoHide(_Group)) { Text = (_Group._AutoHide ? DockPanelTexts.Dock : DockPanelTexts.AutoHide) });
 		}
-		if(item._Settings.Closeable)
-		{
-			menu.Items.Add(new SeparatorMenuItem());
-			menu.Items.Add(new ButtonMenuItem((m, n) => _Dock._CloseItem(item)) { Text = "Close" });
-		}
+		_AddCloseEntries(menu, item);
 
 		ThemeManager.Apply(menu, this);
 		menu.Show(this, location);
@@ -582,6 +601,13 @@ internal sealed class _DockTabStrip: Drawable, _IAccessibleControl
 			e.Handled = true;
 			return;
 		}
+		if((e.Buttons == MouseButtons.Middle) && item._Settings.Closeable)
+		{
+			_PressedTab = tab;
+			_PressedMiddle = true;
+			e.Handled = true;
+			return;
+		}
 		if(e.Buttons != MouseButtons.Primary) { return; }
 
 		_PressedTab = tab;
@@ -630,7 +656,7 @@ internal sealed class _DockTabStrip: Drawable, _IAccessibleControl
 
 		if(_HotButton is null)
 		{
-			string? tip = (hotList ? "Show all tabs" : (((tab >= 0) && (tab < _Texts.Count) && (_Texts[tab] != _Group._Items[tab]._Title)) ? _Group._Items[tab]._Title : null));
+			string? tip = (hotList ? DockPanelTexts.ShowAll : (((tab >= 0) && (tab < _Texts.Count) && (_Texts[tab] != _Group._Items[tab]._Title)) ? _Group._Items[tab]._Title : null));
 			if(ToolTip != tip) { ToolTip = tip; }
 		}
 	}
@@ -658,8 +684,10 @@ internal sealed class _DockTabStrip: Drawable, _IAccessibleControl
 
 		int pressed = _PressedTab;
 		bool pressedClose = _PressedClose;
+		bool pressedMiddle = _PressedMiddle;
 		_PressedTab = -1;
 		_PressedClose = false;
+		_PressedMiddle = false;
 
 		if(_Dragging)
 		{
@@ -669,10 +697,10 @@ internal sealed class _DockTabStrip: Drawable, _IAccessibleControl
 			return;
 		}
 
-		if(pressedClose && (pressed >= 0) && (pressed < _Group._Items.Count))
+		if((pressedClose || pressedMiddle) && (pressed >= 0) && (pressed < _Group._Items.Count))
 		{
 			int tab = _HitTest(location, out bool close);
-			if((tab == pressed) && close) { _Dock._CloseItem(_Group._Items[tab]); }
+			if((tab == pressed) && (close || pressedMiddle)) { _Dock._CloseItem(_Group._Items[tab]); }
 		}
 	}
 
@@ -751,7 +779,7 @@ internal sealed class _DockTabStrip: Drawable, _IAccessibleControl
 
 		if(_ListBounds is RectangleF list)
 		{
-			rval._Children.Add(new _AccessibleElement(_ListKey, _AccessibleRole.BUTTON, "Show all tabs") { _Bounds = _Mirroring._Rectangle(list, Width, rightToLeft), _Invoke = _ShowList });
+			rval._Children.Add(new _AccessibleElement(_ListKey, _AccessibleRole.BUTTON, DockPanelTexts.ShowAll) { _Bounds = _Mirroring._Rectangle(list, Width, rightToLeft), _Invoke = _ShowList });
 		}
 
 		foreach((DockButton Button, RectangleF Bounds) i in _Buttons)

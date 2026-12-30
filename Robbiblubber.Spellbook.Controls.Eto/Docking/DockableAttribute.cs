@@ -88,6 +88,17 @@ public sealed class DockableAttribute: Attribute
 	} = false;
 
 
+	/// <summary>Gets or sets if the pane is shown again where it has been closed.</summary>
+	/// <remarks>The dock panel remembers the area, the size and the floating window of the pane when it is closed, also in saved
+	///          layouts. <see cref="DockPanel.Show(Eto.Forms.Form)"/> then shows the next pane with the same <see cref="Id"/> there
+	///          instead of in its default <see cref="Area"/>. This is meant for panes that exist only once, such as tool panes, not for
+	///          documents. The default is <c>false</c>.</remarks>
+	public bool KeepPlace
+	{
+		get; set;
+	} = false;
+
+
 	/// <summary>Gets or sets if the user can hide the pane at its edge, so that it slides out on demand.</summary>
 	/// <remarks>The default is <c>true</c>. Documents and floating panes are never hidden at an edge.</remarks>
 	public bool AutoHidable
